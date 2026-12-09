@@ -12524,3 +12524,25 @@ by this Terraform, so it belongs wherever Keycloak runs. The unplumbed issuer is
 | `terraform fmt`, `validate`, `plan`                           | **NOT RUN**             |
 | Secret populated, rotated; admin-event alert on platform role | **NOT DONE** (human)    |
 | Rollback: revert; default-off variable, no state change       | PASS                    |
+
+## Stage 152 — CAPS Canon console: merge of two diverged route versions resolved; status route tested
+
+Source: a conflict between the Google AI Studio and GitHub copies of `apps/web/src/app/api/caps-canon/route.ts` and `[id]/ratify/route.ts`. No stage task; MOD-01 console follow-up.
+
+**Decision.** GitHub's version was kept for both routes. The AI Studio copy read `token.sub` as the actor, which is the OQ-033 defect (the role and ledger checks look the actor up by `user_account.id`, not the OIDC `sub`). It also fell back to an in-memory `preview-caps-store` on any database error: the ratify route could then return 200 with a `ratifiedBy` and persist nothing (rule 6), and the status route wrapped the read in an empty `catch {}` (a forbidden pattern) and served stand-in status. A failure that could be the OQ-033 foreign-key error would have been hidden by exactly that fallback. `preview-caps-store` does not exist in this repository and was not added.
+
+**What changed.** `GET /api/caps-canon` now returns the candidates and constitution rows from the `withTenant` callback, removing the `candidates!` / `constitutionRows!` assertions (rule 8). No behaviour change. The ratify route needed no change.
+
+**Tests.** `apps/web/tests/unit/caps-canon-status-route.spec.ts` (8): reads as the resolved account id via `withTenant`; matches candidate and constitution row to the right document, ignoring a non-`CAPS_CANON` row; empty status for a document with no Brain document; 401 unauthenticated; 403 for a token with only the OIDC `sub`; 403 with no tenant; 403 for a non-admin role; a database failure rejects rather than returning stand-in data. Each refusal asserts `withTenant` was never called. Not mutation-checked.
+
+**Not verified.** The ratify route has no unit test in this change. `pnpm test`, coverage thresholds and `verify:stage` were not run locally; only the new spec, `typecheck`, eslint and `format:check` were. If an offline demo mode is wanted, gate it on an explicit non-production setting read through `getWebEnv` and mark the response `source: 'preview'`; never trigger it from a caught error. `.husky/pre-commit` is not executable in this checkout, so the commit hook did not run.
+
+| Exit gate item                                              | Result                            |
+| ----------------------------------------------------------- | --------------------------------- |
+| Actor is the resolved account id; `sub` never used          | PASS (test)                       |
+| No empty `catch`, no non-null assertion in the status route | PASS (lint, typecheck)            |
+| Ratification cannot report success without persisting       | PASS (fallback not taken; static) |
+| Two failure paths for the status route                      | PASS (5 refusals, 1 DB failure)   |
+| Full unit tier, coverage thresholds, `verify:stage`         | **NOT RUN** locally               |
+| Ratify route unit test                                      | **NOT DONE**                      |
+| Rollback: revert; one route file and one spec, no schema    | PASS                              |
