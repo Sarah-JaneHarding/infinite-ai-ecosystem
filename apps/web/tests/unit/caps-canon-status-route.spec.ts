@@ -4,14 +4,13 @@ import { NextRequest } from 'next/server';
 // Security test (OQ-033, rule 5): the CAPS Canon status list is read as the school's own
 // account id, only by an admin, and only through withTenant. A database failure is an error,
 // never stand-in data that looks like live ratification status.
-const { getToken, withTenant, listOpenBrainWrites, listEffectiveConstitution } = vi.hoisted(
-  () => ({
+const { getToken, withTenant, listOpenBrainWrites, listEffectiveConstitution } =
+  vi.hoisted(() => ({
     getToken: vi.fn(),
     withTenant: vi.fn(),
     listOpenBrainWrites: vi.fn(),
     listEffectiveConstitution: vi.fn(),
-  }),
-);
+  }));
 
 vi.mock('next-auth/jwt', () => ({ getToken }));
 vi.mock('@infinite-ai/db', () => ({
@@ -99,7 +98,11 @@ describe('GET /api/caps-canon', () => {
     expect(unlinked).toBeDefined();
     getToken.mockResolvedValue(ADMIN);
     const body = (await (await call()).json()) as {
-      docs: { consoleId: string; brainDocumentId: string | null; candidateId: string | null }[];
+      docs: {
+        consoleId: string;
+        brainDocumentId: string | null;
+        candidateId: string | null;
+      }[];
     };
     const row = body.docs.find((d) => d.consoleId === unlinked?.id);
     expect(row).toMatchObject({ brainDocumentId: null, candidateId: null });
