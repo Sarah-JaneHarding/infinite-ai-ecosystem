@@ -53,26 +53,27 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     return NextResponse.json({ error: 'Admin role required' }, { status: 403 });
   }
 
-  let candidates: Awaited<ReturnType<typeof listOpenBrainWrites>>;
-  let constitutionRows: Awaited<ReturnType<typeof listEffectiveConstitution>>;
-
-  await withTenant({ tenantId, actorId }, async (tx) => {
-    [candidates, constitutionRows] = await Promise.all([
-      listOpenBrainWrites(tx),
-      listEffectiveConstitution(tx),
-    ]);
-  });
+  const { candidates, constitutionRows } = await withTenant(
+    { tenantId, actorId },
+    async (tx) => {
+      const [openWrites, constitution] = await Promise.all([
+        listOpenBrainWrites(tx),
+        listEffectiveConstitution(tx),
+      ]);
+      return { candidates: openWrites, constitutionRows: constitution };
+    },
+  );
 
   // Index constitution by `key` (which matches CapsSourceInfo.documentId for CAPS_CANON kind).
   const constitutionByKey = new Map(
-    constitutionRows!.filter((r) => r.kind === 'CAPS_CANON').map((r) => [r.key, r]),
+    constitutionRows.filter((r) => r.kind === 'CAPS_CANON').map((r) => [r.key, r]),
   );
 
   // submitCapsSource sets source = `curriculum-seed:${documentId}:${documentVersion}`.
   // Split on ':' and take index 1 to get the documentId.
   const SOURCE_PREFIX = 'curriculum-seed:';
   const candidateByDocId = new Map(
-    candidates!
+    candidates
       .filter((c) => c.source.startsWith(SOURCE_PREFIX))
       .map((c) => {
         const parts = c.source.split(':');
