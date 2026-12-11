@@ -425,7 +425,9 @@ or if `theme.generated.css` differs from a fresh regeneration. It does not catch
 font weights, licence, source or `selfHosted` fields in `fonts.manifest.json` (the version does not
 cover them), nor whitespace or comment edits. Only the sync copies byte for byte. Commit the
 result together with the doc and changelog change. `brand.tokens.css` is a reference copy for that
-test and is not loaded by the app.
+test and is not loaded by the app; `tokens.css` imports `theme.generated.css` (dark colours under
+`data-theme='dark'`) and defines the light default itself, so after a sync run the design-system
+tests: `theme-contrast.spec.ts` re-checks both themes against the new colours.
 
 ## Troubleshooting
 

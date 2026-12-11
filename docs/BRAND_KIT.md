@@ -14,7 +14,14 @@ Display typeface, and "Educate · Innovate · Transform" tagline are retired. Th
 pasted from an unspecified external source and never implemented; the direction below is
 what the product actually uses.
 
-> Vendored Ops brand tokens live in `packages/design-system/src/brand/` (`pnpm brand:sync`, see `docs/DEV_SETUP.md`). This kit is amended to match them separately.
+> **Amended 2026-12-11 to follow the Ops brand.** The owner asked for the Ops branding throughout
+> the Ecosystem, so the colour and type values below are the Ops values, vendored in
+> `packages/design-system/src/brand/` (`pnpm brand:sync`, see `docs/DEV_SETUP.md`). Four values
+> changed: Cyan `#2DD4BF` is now Plasma Cyan `#5BC8EC`, Violet `#7C5CFF` is now Neural Violet
+> `#8D6CFF`, Text `#E9EDF8` is now `#F8FAFC`, and Muted `#8FA0C2` is now `#CBD5E1` (with
+> `#94A3B8` for the subtlest text). **Light is the default theme for the Ecosystem and dark is an
+> opt-in** (`data-theme='dark'`); the light palette below is derived from the brand's on-light
+> colours and **awaits the owner's confirmation (OQ-065)**, as does whether dark stays.
 
 ---
 
@@ -28,7 +35,7 @@ M16 8 C 5 8 5 24 16 24 C 27 24 37 8 48 8
        C 59 8 59 24 48 24 C 37 24 27 8 16 8 Z
 ```
 
-- **Gradient direction:** Violet (`#7C5CFF`) originates at the left loop; Cyan (`#2DD4BF`) closes the right loop. The gradient travels left → right and always moves in this direction. Never reverse it.
+- **Gradient direction:** Violet (`#8D6CFF`) originates at the left loop; Cyan (`#5BC8EC`) closes the right loop. The gradient travels left → right and always moves in this direction. Never reverse it.
 - **Convergence point:** The two loops cross at coordinates (32, 16) in the mark's coordinate space — the geometric centre. This is the brand's most structurally significant point; in the animated version, particles from both loops converge here.
 - **Animation:** Canvas-based particle system. 36 particles travel the path at slightly variable speeds, leaving luminous trails that shift violet → cyan as they cross the midpoint. A breathing glow (0.7 Hz) pulses the path. A radial ripple emanates from (32, 16). See `docs/brand-identity.html` for the full specification and `apps/web` for the eventual component.
 - **Wordmark:** `INFINITE` in regular weight + `AI` with the gradient applied. Space Grotesk 700, letter-spacing 0.12em, all caps. Never break across two lines.
@@ -37,33 +44,56 @@ M16 8 C 5 8 5 24 16 24 C 27 24 37 8 48 8
 
 ## Colour system
 
-Six tokens. All surfaces derive from these; no colour is invented at component level.
+Tokens are named by role. All surfaces derive from these; no colour is invented at component
+level. The dark column is the brand as vendored (Ops `brand.tokens.json`, version
+`75b604bbd6368008`); the light column is the Ecosystem's derived default theme (2026-12-11, awaiting
+the owner's confirmation, OQ-065). CSS names are `--iai-<role>` in kebab case.
 
-| Token   | Hex                     | Role                                                    |
-| ------- | ----------------------- | ------------------------------------------------------- |
-| Ink     | `#05070F`               | Primary ground. Every surface rests on this.            |
-| Panel   | `#0C1224`               | Card surface — one step above Ink.                      |
-| Panel-2 | `#111A36`               | Secondary surface — nested panels.                      |
-| Violet  | `#7C5CFF`               | Brand primary. Gradient origin. Potential.              |
-| Cyan    | `#2DD4BF`               | Brand secondary. Gradient close. Realisation.           |
-| Gold    | `#F5B841`               | Human moment. Ratification. Teacher decision confirmed. |
-| Rose    | `#FB7185`               | Risk. Safeguarding. Never decorative.                   |
-| Text    | `#E9EDF8`               | Primary text on Ink.                                    |
-| Muted   | `#8FA0C2`               | Secondary text, labels, captions.                       |
-| Line    | `rgba(148,163,255,.14)` | Borders and dividers.                                   |
+| Role             | Dark (brand)            | Light (default)           | Use                                                     |
+| ---------------- | ----------------------- | ------------------------- | ------------------------------------------------------- |
+| bg (Ink)         | `#05070F` Deep Space    | `#FFFFFF`                 | Primary ground. Every surface rests on this.            |
+| surface          | `#0C1224` Midnight      | `#F4F6FA`                 | Card surface, one step off the ground.                  |
+| surfaceRaised    | `#0B132B`               | `#ECF0F7`                 | Nested panels.                                          |
+| border           | `#1E293B`               | `#D5DBE7`                 | Dividers. Not a control boundary.                       |
+| borderStrong     | `#334155`               | `#AEB8CC`                 | Stronger dividers. Not a control boundary.              |
+| text             | `#F8FAFC`               | `#12162A` (inkLight)      | Primary text.                                           |
+| textSoft         | `#E2E8F0`               | `#262C47`                 | Body text one step down.                                |
+| textMuted        | `#CBD5E1`               | `#44506F` (mutedLight)    | Secondary text, labels, captions.                       |
+| textSubtle       | `#94A3B8`               | `#566282`                 | Tertiary text, placeholders.                            |
+| primary (Cyan)   | `#5BC8EC` Plasma Cyan   | `#0A6F8F` (cyanOnLight)   | Brand primary: links, primary buttons. Gradient close.  |
+| primaryText      | `#05070F`               | `#FFFFFF`                 | Text on a primary fill.                                 |
+| accent (Violet)  | `#8D6CFF` Neural Violet | `#4F34D2` (violetOnLight) | Brand accent. Gradient origin.                          |
+| highlight (Gold) | `#F5B841` Spark Gold    | `#8A5700`                 | Human moment. Ratification. Teacher decision confirmed. |
+| success          | `#34D399`               | `#0B7A52`                 | Confirmed, healthy.                                     |
+| danger (Rose)    | `#FB7185`               | `#C0243F`                 | Risk. Safeguarding. Never decorative.                   |
+| inputBorder      | `#64748B`               | `#6B7894`                 | Control boundary (3:1 against every surface).           |
+| focusRing        | primary                 | primary                   | 2 px focus ring (3:1 against every surface).            |
 
-**The Brand Arc** — `linear-gradient(90deg, #7C5CFF, #2DD4BF)` — is reserved for the mark, primary CTAs, and key data moments. Do not apply it to decorative borders or background fills where it would lose its signal value.
+**Bright fills, both themes.** Plasma Cyan `#5BC8EC`, Neural Violet `#8D6CFF` and Spark Gold
+`#F5B841` are fills and accents behind dark text (`#12162A`, `--iai-on-fill`) and never text on a
+light page: Plasma Cyan on white is 1.9:1. On light, the text-safe `primary` and `accent` above are
+used for links and primary text.
+
+**Status.** Success is the brand green, warning Spark Gold, error Rose, info the Plasma Cyan
+family, each with background, text, border and dot per theme. Text on its own background is at
+least 4.5:1. Colour is never the only signal: every status shows a word or an icon.
+
+**Contrast rule.** Text pairs are at least 4.5:1 and control boundaries and the focus ring at
+least 3:1, in both themes, computed from the tokens by `packages/design-system/test/theme-contrast.spec.ts`.
+
+**The Brand Arc** — `linear-gradient(90deg, #8D6CFF, #5BC8EC)` — is reserved for the mark, primary CTAs, and key data moments. Do not apply it to decorative borders or background fills where it would lose its signal value.
 
 ## Typography
 
-Two typefaces. No others are permitted.
+Three typefaces, as in the Ops brand. No others are permitted.
 
 | Role    | Face          | Weights in use     | Use                                |
 | ------- | ------------- | ------------------ | ---------------------------------- |
-| Display | Space Grotesk | 300, 500, 600, 700 | Headings, wordmark, section labels |
-| Body    | Inter         | 300, 400, 500, 600 | Body, UI, captions, data           |
+| Display | Space Grotesk | 500, 600, 700      | Headings, wordmark, section labels |
+| Body    | Inter         | 400, 500, 600, 700 | Body, UI, captions, data           |
+| Mono    | Space Mono    | 400, 700           | Code, identifiers, figures         |
 
-Source: Google Fonts (both faces). Declare full fallback stacks (`system-ui, sans-serif`).
+Source: Google Fonts, SIL OFL 1.1 (approved 2026-12-11). Declare full fallback stacks (`system-ui, sans-serif`).
 
 **Type scale** (clamp-based; Stage 14 will formalise as CSS custom properties):
 

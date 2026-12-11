@@ -10,6 +10,16 @@ project is pre-1.0 until Stage 18's exit gate passes and a pilot school is live.
 
 ## [Unreleased]
 
+### Changed
+
+- **Token layer rewritten to the ratified brand: light default, dark opt-in** (`packages/design-system/src/tokens.css`, `tokens.ts`, `docs/BRAND_KIT.md`, OQ-065)
+  - `tokens.css` defines the light theme at `:root` and the dark theme under `:root[data-theme='dark']` (no OS-driven dark), imports the generated brand theme,
+    keeps the space, radius, shadow and motion scales, and drops `.iai-spectrum`, Playfair Display, DM Sans and the eight hue values. New tokens: `--iai-input-border`,
+    `--iai-focus-ring`, `--iai-link`, `--iai-link-accent`, `--iai-fill-*`. Status tokens are redefined from the brand per theme.
+  - `tokens.ts` exports `COLORS` (brand roles), `FONTS` `{ display, body, mono }`, `STATUS_COLORS` and `STATUS_COLORS_DARK`; `SPECTRUM` and `CARD_GRADIENT` are removed.
+    The retired hue names stay as one marked legacy block in the CSS and `LEGACY_HUES` in the TS until the components PR migrates their users.
+  - `theme-contrast.spec.ts` checks 47 contrast pairs per theme (text 4.5:1, input border and focus ring 3:1). `BRAND_KIT.md` follows the Ops values; the light palette awaits the owner (OQ-065).
+
 ### Added
 
 - **Vendored Ops brand tokens with a drift test** (`packages/design-system/src/brand/`, `scripts/brand-sync.ts`)

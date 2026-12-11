@@ -1024,3 +1024,17 @@ Source: `docs/superpowers/specs/2026-11-27-formative-assessment-suite-design.md`
 5. **Needed by Stage 4.** Provider pricing and the spend ceiling (OQ-055 D7; gateway cost is zero today).
 
 Design item 6 (new dependencies to record under rule 9) is resolved by the implementation plan: no dependency is added by this stage.
+
+### OQ-065 — light default with a dark opt-in: confirm the light palette, and whether dark stays · 2026-12-11
+
+The owner decided (OQ-067) that the Ecosystem uses the Ops colours with a light background. Read as: **light is the default theme and dark stays available as an opt-in** through `data-theme='dark'`. The light palette is derived from the brand's on-light colours, not designed by a person, and is in `packages/design-system/src/tokens.css` and the table in `docs/BRAND_KIT.md`: page `#FFFFFF`, surfaces `#F4F6FA` and `#ECF0F7`, text `#12162A`, muted `#44506F`, primary and links `#0A6F8F`, accent `#4F34D2`, with status colours derived from the brand green, Spark Gold, Rose and the Plasma Cyan family. Every text pair is at least 4.5:1 and the input border and focus ring at least 3:1 (a test checks both themes).
+
+**Needs a human:** (1) confirm or change the light palette; (2) confirm that "instead" meant light **and** dark, not light only. If light only, the dark theme and the theme switch are dropped. (3) The three bright brand colours (Plasma Cyan, Neural Violet, Spark Gold) are used only as fills behind dark text on light; say if you want them more prominent, which would cost contrast.
+
+### OQ-066 — OFL licence for Space Grotesk, Inter and Space Mono · 2026-11-16 · RESOLVED (2026-12-11)
+
+Rule 9 allows only MIT, Apache-2.0, BSD or ISC without approval, and the three brand typefaces are SIL Open Font License 1.1. **Resolution 2026-12-11, the owner: approved.** The fonts are self-hosted woff2 files committed to the repository with their licence texts and recorded in `docs/DEPENDENCIES.md` in the fonts task of the Phase 2 re-skin; no npm font package. (This is the Phase 2 plan's "OQ-050"; that number was already taken here by the AWS budget limits.)
+
+### OQ-067 — whose colours win, and light or dark · 2026-11-16 · RESOLVED (2026-12-11)
+
+The Ops brand and the Ecosystem's own `docs/BRAND_KIT.md` disagreed on four hex values (Cyan, Violet, text, muted). **Resolution 2026-12-11, the owner: the Ops colours win, with a light background for the Ecosystem.** `docs/BRAND_KIT.md` was amended to the Ops values the same day; the light-default reading is OQ-065. (This is the Phase 2 plan's "OQ-051"; that number was already taken here by Terraform password state.)
