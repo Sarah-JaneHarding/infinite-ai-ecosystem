@@ -9,6 +9,9 @@ Design tokens, components, and the infinity mark — the shared visual language 
   `CARD_GRADIENT`, `STATUS_COLORS`.
 - `components/` — `InfinityMark`, `Button`, `Card`/`ModularCard` (the card used per role
   hue — see `apps/web/src/lib/roles.ts`'s `ROLE_HUE`), `Badge`, `StatusPill`.
+- `brand/` — the Ops brand tokens, vendored by `pnpm brand:sync` (a byte copy; do not edit by
+  hand), `theme.generated.css` generated from them, and `readBrand()` / `brandVersion()`. Checked
+  by `test/brand-vendored.spec.ts`. Not yet wired into `tokens.css`.
 
 ## Where it fits
 
