@@ -3,14 +3,16 @@
 
 export {
   COLORS,
-  SPECTRUM,
+  BRAND_COLORS,
+  LEGACY_HUES,
   FONTS,
   SPACE,
   RADIUS,
   MOTION,
-  CARD_GRADIENT,
   STATUS_COLORS,
+  STATUS_COLORS_DARK,
 } from './tokens';
+export type { BrandColourRole } from './tokens';
 export { InfinityMark } from './components/InfinityMark';
 export { Button } from './components/Button';
 export { Card, ModularCard } from './components/Card';

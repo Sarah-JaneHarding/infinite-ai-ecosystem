@@ -5,13 +5,22 @@ Design tokens, components, and the infinity mark — the shared visual language 
 
 ## What's here
 
-- `tokens.ts` / `tokens.css` — `COLORS`, `SPECTRUM`, `FONTS`, `SPACE`, `RADIUS`, `MOTION`,
-  `CARD_GRADIENT`, `STATUS_COLORS`.
+- `tokens.css` — the CSS custom properties. **Light is the default theme** (`:root`); **dark is
+  the opt-in** (`data-theme='dark'` on the root element); there is no OS-driven dark. It imports
+  `brand/theme.generated.css` (the brand's dark colours, fonts and card radius) and adds the light
+  colours, status colours, input border, focus ring and the space, radius, shadow and motion
+  scales. Contrast is tested for both themes (`test/theme-contrast.spec.ts`). One block,
+  "LEGACY ALIASES (remove in the components PR)", still maps the retired hue names.
+- `tokens.ts` — `COLORS` and `BRAND_COLORS` (the brand roles, read from the vendored JSON),
+  `FONTS` `{ display, body, mono }` (Space Grotesk, Inter, Space Mono), `SPACE`, `RADIUS`,
+  `MOTION`, `STATUS_COLORS` (light) and `STATUS_COLORS_DARK`. `LEGACY_HUES` (merged into `COLORS`)
+  stays until the components PR; the light palette awaits the owner's confirmation (OQ-065).
 - `components/` — `InfinityMark`, `Button`, `Card`/`ModularCard` (the card used per role
   hue — see `apps/web/src/lib/roles.ts`'s `ROLE_HUE`), `Badge`, `StatusPill`.
 - `brand/` — the Ops brand tokens, vendored by `pnpm brand:sync` (a byte copy; do not edit by
   hand), `theme.generated.css` generated from them, and `readBrand()` / `brandVersion()`. Checked
-  by `test/brand-vendored.spec.ts`. Not yet wired into `tokens.css`.
+  by `test/brand-vendored.spec.ts`. `tokens.css` imports `theme.generated.css`, not `brand.tokens.css`
+  (the reference copy).
 
 ## Where it fits
 
@@ -25,5 +34,5 @@ components rather than defining its own colours or spacing.
 pnpm --filter @infinite-ai/design-system test
 ```
 
-Unit tier only (token values and component export shape) — no browser or visual-regression
+Unit tier only (token values, the two themes' contrast, and component export shape) — no browser or visual-regression
 tier exists yet for this package.

@@ -4,44 +4,87 @@
  * Import in the root layout to make tokens available across the app:
  *   @import '@infinite-ai/design-system/tokens.css';
  *
- * All values come from docs/BRAND_KIT.md (candidate, pending Stage 14 ratification).
+ * Source of the values: docs/BRAND_KIT.md (ratified 2026-08-26, amended 2026-12-11 to the
+ * Ops brand values vendored in ./brand). Light is the default theme; dark is the opt-in
+ * through `data-theme='dark'` on the root element. There is no prefers-color-scheme block.
+ *
+ * Where each name comes from:
+ *   - ./brand/theme.generated.css (generated, do not edit): the brand's dark colours under
+ *     :root[data-theme='dark'], and the font and card-radius variables under :root.
+ *   - this file: the light colours (derived from the brand's on-light colours; the owner
+ *     ratifies them in OQ-065), the dark overrides the brand does not carry (status, input
+ *     border, shadows), and the Ecosystem's own scales (space, radius, shadow, motion).
+ *   No --iai-* name is defined twice under one selector across the two files; a test checks it.
+ *   brand/brand.tokens.css is a reference copy for the drift test and is NOT imported here.
+ *
+ * Contrast rule (checked by test/theme-contrast.spec.ts, both themes): text pairs at least
+ * 4.5:1; the input border and the focus ring at least 3:1. Plasma Cyan and Neural Violet are
+ * fills behind dark text or accents, never text on white (Plasma Cyan on white is 1.9:1).
  */
+@import './brand/theme.generated.css';
 
+/* ── Light theme (the default) and the scales shared by both themes ──────── */
 :root {
-  /* ── Colour — eight hues, each with a deep partner ────────────────────── */
-  --iai-red: #e4483f;
-  --iai-red-deep: #b11d15;
-  --iai-orange: #f2811f;
-  --iai-orange-deep: #b45706;
-  --iai-amber: #f5b400;
-  --iai-amber-deep: #a77a00;
-  --iai-green: #2fae66;
-  --iai-green-deep: #1e7845;
-  --iai-teal: #159e94;
-  --iai-teal-deep: #0c6e67;
-  --iai-blue: #1565c0;
-  --iai-blue-deep: #0d47a1;
-  --iai-indigo: #4a4fc4;
-  --iai-indigo-deep: #2b2f8d;
-  --iai-violet: #7b2fbe;
-  --iai-violet-deep: #5c1fa3;
+  color-scheme: light;
 
-  /* ── Semantic surface ──────────────────────────────────────────────────── */
+  /* Surfaces: white page, pale cool greys. */
   --iai-bg: #ffffff;
-  --iai-bg-subtle: #f7f8fa;
-  --iai-border: #e2e5ea;
-  --iai-text: #111827;
-  --iai-text-subtle: #6b7280;
+  --iai-surface: #f4f6fa;
+  --iai-surface-raised: #ecf0f7;
+  /* Dividers only; a control boundary uses --iai-input-border. */
+  --iai-border: #d5dbe7;
+  --iai-border-strong: #aeb8cc;
 
-  /* ── Brand primary (blue) ─────────────────────────────────────────────── */
-  --iai-primary: var(--iai-blue);
-  --iai-primary-deep: var(--iai-blue-deep);
+  /* Text: the brand's inkLight, a step between, mutedLight, and a lighter step. */
+  --iai-text: #12162a;
+  --iai-text-soft: #262c47;
+  --iai-text-muted: #44506f;
+  --iai-text-subtle: #566282;
+
+  /* Brand colours on light: cyanOnLight and violetOnLight are text-safe; gold, green and
+     rose are deepened so they also read as text. The bright brand fills are below. */
+  --iai-primary: #0a6f8f;
   --iai-primary-text: #ffffff;
+  --iai-primary-deep: #085a74;
+  --iai-accent: #4f34d2;
+  --iai-highlight: #8a5700;
+  --iai-success: #0b7a52;
+  --iai-danger: #c0243f;
 
-  /* ── Typography ─────────────────────────────────────────────────────────── */
-  --iai-font-title: 'Playfair Display', Georgia, serif;
-  --iai-font-body: 'DM Sans', system-ui, sans-serif;
-  --iai-font-mono: 'Space Mono', 'Courier New', monospace;
+  /* Controls and focus: 3:1 against the page and the surfaces, in both themes. */
+  --iai-input-border: #6b7894;
+  --iai-focus-ring: var(--iai-primary);
+  --iai-link: var(--iai-primary);
+  --iai-link-accent: var(--iai-accent);
+
+  /* The bright brand colours, identical in both themes: fills only, always with
+     --iai-on-fill text, never text on a light page. */
+  --iai-fill-cyan: #5bc8ec;
+  --iai-fill-violet: #8d6cff;
+  --iai-fill-gold: #f5b841;
+  --iai-on-fill: #12162a;
+
+  /* Semantic background: the same surface the components call "subtle". */
+  --iai-bg-subtle: var(--iai-surface);
+
+  /* Status (text on its own background at least 4.5:1; the dot at least 3:1). Colour is
+     never the only signal: Badge and StatusPill carry a word. */
+  --iai-success-bg: #e6f7f0;
+  --iai-success-text: #0b6b49;
+  --iai-success-border: #a7e3cb;
+  --iai-success-dot: #12805c;
+  --iai-warning-bg: #fef4dc;
+  --iai-warning-text: #7a4e00;
+  --iai-warning-border: #f5d48a;
+  --iai-warning-dot: #b7791f;
+  --iai-error-bg: #ffe9ed;
+  --iai-error-text: #b4233f;
+  --iai-error-border: #fdb6c2;
+  --iai-error-dot: #d6334f;
+  --iai-info-bg: #e3f4fb;
+  --iai-info-text: #0a6f8f;
+  --iai-info-border: #a9ddf0;
+  --iai-info-dot: #1f8fb5;
 
   /* ── Space ladder (1px-honest) ─────────────────────────────────────────── */
   --iai-space-1: 2px;
@@ -66,28 +109,10 @@
   --iai-radius-3xl: 24px;
   --iai-radius-full: 30px;
 
-  /* ── Shadow (paper) ─────────────────────────────────────────────────────── */
+  /* ── Shadow (paper; none in dark) ───────────────────────────────────────── */
   --iai-shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
   --iai-shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.07), 0 2px 4px -2px rgb(0 0 0 / 0.05);
   --iai-shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.08), 0 4px 6px -4px rgb(0 0 0 / 0.05);
-
-  /* ── Semantic status ─────────────────────────────────────────────────────── */
-  --iai-success-bg: #dcfce7;
-  --iai-success-text: #166534;
-  --iai-success-border: #bbf7d0;
-  --iai-success-dot: #16a34a;
-  --iai-warning-bg: #fef9c3;
-  --iai-warning-text: #854d0e;
-  --iai-warning-border: #fef08a;
-  --iai-warning-dot: #ca8a04;
-  --iai-error-bg: #fee2e2;
-  --iai-error-text: #991b1b;
-  --iai-error-border: #fecaca;
-  --iai-error-dot: #dc2626;
-  --iai-info-bg: #dbeafe;
-  --iai-info-text: #1e40af;
-  --iai-info-border: #bfdbfe;
-  --iai-info-dot: #2563eb;
 
   /* ── Motion ─────────────────────────────────────────────────────────────── */
   --iai-duration-fast: 140ms;
@@ -98,44 +123,59 @@
   --iai-easing-default: cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* ── Dark mode ────────────────────────────────────────────────────────────── */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) {
-    --iai-bg: #0f1117;
-    --iai-bg-subtle: #1a1d27;
-    --iai-border: #2d3148;
-    --iai-text: #f0f2f5;
-    --iai-text-subtle: #9ca3af;
-    --iai-shadow-sm: none;
-    --iai-shadow-md: none;
-    --iai-shadow-lg: none;
-  }
-}
-
+/* ── Dark theme (opt-in): what the brand file does not carry ──────────────── */
+/* The brand's dark colours themselves come from theme.generated.css. */
 :root[data-theme='dark'] {
-  --iai-bg: #0f1117;
-  --iai-bg-subtle: #1a1d27;
-  --iai-border: #2d3148;
-  --iai-text: #f0f2f5;
-  --iai-text-subtle: #9ca3af;
+  color-scheme: dark;
+
+  --iai-primary-deep: #3db4db;
+  --iai-input-border: #64748b;
+
+  --iai-success-bg: #0a2a22;
+  --iai-success-text: #34d399;
+  --iai-success-border: #14604a;
+  --iai-success-dot: #34d399;
+  --iai-warning-bg: #2b2108;
+  --iai-warning-text: #f5b841;
+  --iai-warning-border: #6b4e0b;
+  --iai-warning-dot: #f5b841;
+  --iai-error-bg: #2e1019;
+  --iai-error-text: #fb7185;
+  --iai-error-border: #7a2236;
+  --iai-error-dot: #fb7185;
+  --iai-info-bg: #0b2530;
+  --iai-info-text: #5bc8ec;
+  --iai-info-border: #1d5f7a;
+  --iai-info-dot: #5bc8ec;
+
   --iai-shadow-sm: none;
   --iai-shadow-md: none;
   --iai-shadow-lg: none;
 }
 
-/* ── Spectrum gradient (infinity mark + wordmark clip) ────────────────────── */
-.iai-spectrum {
-  background: linear-gradient(
-    135deg,
-    var(--iai-red) 0%,
-    var(--iai-orange) 14%,
-    var(--iai-amber) 28%,
-    var(--iai-green) 42%,
-    var(--iai-teal) 57%,
-    var(--iai-blue) 71%,
-    var(--iai-indigo) 85%,
-    var(--iai-violet) 100%
-  );
+/* ── LEGACY ALIASES (remove in the components PR) ─────────────────────────── */
+/* The eight retired hues. Components and pages still read these names, so each maps to a
+   brand-compatible value until the next PR migrates them. The components PR must EMPTY this
+   block; test/tokens.spec.ts pins the exact list so nothing is added to it meanwhile.
+   --iai-font-title is the display font under its old name. */
+:root {
+  --iai-font-title: var(--iai-font-display);
+  --iai-red: var(--iai-danger);
+  --iai-red-deep: color-mix(in srgb, var(--iai-danger) 70%, #000000);
+  --iai-orange: var(--iai-highlight);
+  --iai-orange-deep: color-mix(in srgb, var(--iai-highlight) 70%, #000000);
+  --iai-amber: var(--iai-highlight);
+  --iai-amber-deep: color-mix(in srgb, var(--iai-highlight) 70%, #000000);
+  --iai-green: var(--iai-success);
+  --iai-green-deep: color-mix(in srgb, var(--iai-success) 70%, #000000);
+  --iai-teal: var(--iai-primary);
+  --iai-teal-deep: var(--iai-primary-deep);
+  --iai-blue: var(--iai-primary);
+  --iai-blue-deep: var(--iai-primary-deep);
+  --iai-indigo: var(--iai-accent);
+  --iai-indigo-deep: color-mix(in srgb, var(--iai-accent) 70%, #000000);
+  --iai-violet: var(--iai-accent);
+  --iai-violet-deep: color-mix(in srgb, var(--iai-accent) 70%, #000000);
 }
 
 /* ── Card lift on hover ───────────────────────────────────────────────────── */
