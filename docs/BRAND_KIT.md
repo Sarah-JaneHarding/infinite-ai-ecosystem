@@ -14,6 +14,8 @@ Display typeface, and "Educate · Innovate · Transform" tagline are retired. Th
 pasted from an unspecified external source and never implemented; the direction below is
 what the product actually uses.
 
+> Vendored Ops brand tokens live in `packages/design-system/src/brand/` (`pnpm brand:sync`, see `docs/DEV_SETUP.md`). This kit is amended to match them separately.
+
 ---
 
 ## Mark

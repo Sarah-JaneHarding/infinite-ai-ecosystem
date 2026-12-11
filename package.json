@@ -57,6 +57,7 @@
     "test:provisioning": "pnpm --filter @infinite-ai/provisioning test",
     "test:billing:reconcile": "pnpm --filter @infinite-ai/billing test:reconcile",
     "test:tenant-deletion": "pnpm --filter @infinite-ai/db exec vitest run test/tenant-deletion.integration.spec.ts",
+    "brand:sync": "tsx scripts/brand-sync.ts",
     "check:flags": "tsx scripts/check-feature-flags.ts",
     "routing:local": "tsx scripts/make-local-routing.ts",
     "curriculum:seed": "tsx scripts/seed-curriculum.ts",
