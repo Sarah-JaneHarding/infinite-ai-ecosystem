@@ -1,3 +1,4 @@
+import type { CardAccent } from '@infinite-ai/design-system';
 import type { Role } from '@infinite-ai/policy';
 
 /** The URL path prefix for each role's home surface. */
@@ -28,18 +29,30 @@ export const ROLE_LABEL: Record<Role, string> = {
   platform_admin: 'Platform Administrator',
 };
 
-/** Colour hue associated with each role (used in ModularCard headers). */
-export const ROLE_HUE: Record<Role, string> = {
-  teacher: 'blue',
-  hod: 'teal',
-  smt: 'indigo',
-  sbst: 'green',
-  sbst_chair: 'green',
-  admin: 'violet',
-  guardian: 'orange',
-  learner: 'amber',
-  platform_support: 'red',
-  platform_admin: 'red',
+/**
+ * The accent line each role's card header carries (ModularCard `accent`). The design system
+ * has six accents, so roles share them; a card always shows the role name as text, which is
+ * what tells two roles on the same accent apart (colour is never the only signal).
+ *
+ *   primary    teacher, HoD       (the classroom roles)
+ *   accent     SMT, admin         (the school's decision and configuration roles)
+ *   success    SBST, SBST chair   (the learner-support roles)
+ *   highlight  learner, guardian  (the people the school serves)
+ *   danger     platform support, platform admin (operator roles that can see failures)
+ *
+ * `muted` is the neutral choice and is not assigned to any role.
+ */
+export const ROLE_ACCENT: Record<Role, CardAccent> = {
+  teacher: 'primary',
+  hod: 'primary',
+  smt: 'accent',
+  sbst: 'success',
+  sbst_chair: 'success',
+  admin: 'accent',
+  guardian: 'highlight',
+  learner: 'highlight',
+  platform_support: 'danger',
+  platform_admin: 'danger',
 };
 
 /** Nav links visible to each role. */

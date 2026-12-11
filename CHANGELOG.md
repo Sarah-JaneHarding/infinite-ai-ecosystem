@@ -12,6 +12,10 @@ project is pre-1.0 until Stage 18's exit gate passes and a pilot school is live.
 
 ### Changed
 
+- **Design-system components on tokens only; lemniscate mark; card accent line** (`packages/design-system/src/components/`, `apps/web/src/lib/roles.ts`, Phase 2 re-skin Task 3)
+  - `Button`, `Card`, `Badge`, `StatusPill`, `InfinityMark` use `var(--iai-*)` tokens only (no hex, no Tailwind palette class, no retired hue token; a scan test checks it). Fills take `--iai-primary-text`, so none of the dark white-on-fill failures of OQ-065 comes from these components.
+  - `InfinityMark` draws the BRAND_KIT lemniscate (one path, `0 0 64 32`, gradient accent to primary, a gradient id per instance). `ModularCard`'s per-role hue gradients are retired: a neutral surface header with a 3 px accent line; **prop `hue` is replaced by `accent`** (`'primary' | 'accent' | 'highlight' | 'success' | 'danger' | 'muted'`, type `CardAccent`). `ROLE_HUE` becomes `ROLE_ACCENT`.
+  - `design-system-styles.spec.ts` no longer asserts the 16 gradient classes (they are gone); it asserts the token classes are compiled and every referenced token is defined (ruling in `docs/STAGE_LOG.md`). The legacy alias block is emptied by the web migration, not here.
 - **Token layer rewritten to the ratified brand: light default, dark opt-in** (`packages/design-system/src/tokens.css`, `tokens.ts`, `docs/BRAND_KIT.md`, OQ-065)
   - `tokens.css` defines the light theme at `:root` and the dark theme under `:root[data-theme='dark']` (no OS-driven dark), imports the generated brand theme,
     keeps the space, radius, shadow and motion scales, and drops `.iai-spectrum`, Playfair Display, DM Sans and the eight hue values. New tokens: `--iai-input-border`,

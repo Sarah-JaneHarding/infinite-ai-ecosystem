@@ -1,5 +1,11 @@
 import { describe, it, expect } from 'vitest';
-import { ROLE_HOME, ROLE_LABEL, ROLE_NAV, roleCanViewPath } from '../../src/lib/roles.js';
+import {
+  ROLE_ACCENT,
+  ROLE_HOME,
+  ROLE_LABEL,
+  ROLE_NAV,
+  roleCanViewPath,
+} from '../../src/lib/roles.js';
 import type { Role } from '@infinite-ai/policy';
 
 const ALL_ROLES: readonly Role[] = [
@@ -107,5 +113,58 @@ describe('roleCanViewPath', () => {
 
   it('denies a role access to a completely unrelated top-level path', () => {
     expect(roleCanViewPath('guardian', '/billing')).toBe(false);
+  });
+});
+
+const ACCENT_KEYS: readonly string[] = [
+  'primary',
+  'accent',
+  'highlight',
+  'success',
+  'danger',
+  'muted',
+];
+const RETIRED_HUE_KEYS: readonly string[] = [
+  'red',
+  'blue',
+  'green',
+  'amber',
+  'orange',
+  'violet',
+  'teal',
+  'indigo',
+];
+
+/** Every role without an accent, or with one outside the six keys. Empty means valid. */
+function badAccents(map: Record<string, string>, roles: readonly string[]): string[] {
+  return roles.filter((r) => {
+    const a = map[r];
+    return a === undefined || !ACCENT_KEYS.includes(a) || RETIRED_HUE_KEYS.includes(a);
+  });
+}
+
+describe('ROLE_ACCENT', () => {
+  it('gives every role one of the six accent keys', () => {
+    expect(badAccents(ROLE_ACCENT, ALL_ROLES)).toEqual([]);
+  });
+
+  it('has no entry for a role that does not exist', () => {
+    expect(Object.keys(ROLE_ACCENT).sort()).toEqual([...ALL_ROLES].sort());
+  });
+
+  it('maps no role to a retired hue name', () => {
+    for (const role of ALL_ROLES)
+      expect(RETIRED_HUE_KEYS).not.toContain(ROLE_ACCENT[role]);
+  });
+
+  it('keeps every role distinguishable by a visible name, whatever the accent', () => {
+    const labels = ALL_ROLES.map((r) => ROLE_LABEL[r]);
+    expect(new Set(labels).size).toBe(ALL_ROLES.length);
+  });
+
+  it('the check can fail (failure fixtures)', () => {
+    expect(badAccents({ teacher: 'blue' }, ['teacher'])).toEqual(['teacher']);
+    expect(badAccents({ teacher: 'rainbow' }, ['teacher'])).toEqual(['teacher']);
+    expect(badAccents({}, ['teacher'])).toEqual(['teacher']);
   });
 });

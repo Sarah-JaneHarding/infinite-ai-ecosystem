@@ -17,8 +17,16 @@ Design tokens, components, and the infinity mark — the shared visual language 
   stays until the components PR; the light palette awaits the owner's confirmation (OQ-065).
   `apps/web` loads `tokens.css`, so the app is light by default from merge; the components and
   web migration follow and this change should not ship to users without it.
-- `components/` — `InfinityMark`, `Button`, `Card`/`ModularCard` (the card used per role
-  hue — see `apps/web/src/lib/roles.ts`'s `ROLE_HUE`), `Badge`, `StatusPill`.
+- `components/` — `InfinityMark`, `Button`, `Card`/`ModularCard`, `Badge`, `StatusPill`. **Token only**:
+  no hex literal, no Tailwind default-palette class and no retired hue token (`test/components-tokens-only.spec.ts`
+  scans the five files). A filled surface uses `--iai-primary-text` for its text, which passes 4.5:1 in both themes.
+  `InfinityMark` draws the BRAND_KIT lemniscate (one path, `0 0 64 32`, stroke from `--iai-accent` to `--iai-primary`,
+  `size` is the width, a unique gradient id per instance); wordmark and clear space are the page's concern.
+  `ModularCard` has a neutral `--iai-surface` header with a 3 px accent line chosen by the `accent` prop
+  (`CardAccent`: `'primary' | 'accent' | 'highlight' | 'success' | 'danger' | 'muted'`, default `'primary'`; it replaces
+  the old `hue` prop). The role's name is always text (eyebrow and title), never colour alone; the per-role accent is
+  `ROLE_ACCENT` in `apps/web/src/lib/roles.ts`. The render tests are in `apps/web/tests/unit/design-system-components.spec.ts`
+  (they need `react-dom`, which the app has and this package does not).
 - `brand/` — the Ops brand tokens, vendored by `pnpm brand:sync` (a byte copy; do not edit by
   hand), `theme.generated.css` generated from them, and `readBrand()` / `brandVersion()`. Checked
   by `test/brand-vendored.spec.ts`. `tokens.css` imports `theme.generated.css`, not `brand.tokens.css`

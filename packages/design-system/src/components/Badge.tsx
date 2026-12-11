@@ -10,7 +10,7 @@ export interface BadgeProps {
 
 const VARIANTS: Record<BadgeVariant, string> = {
   default:
-    'bg-[var(--iai-bg-subtle)] text-[var(--iai-text-subtle)] border-[var(--iai-border)]',
+    'bg-[var(--iai-surface)] text-[var(--iai-text-subtle)] border-[var(--iai-border)]',
   success:
     'bg-[var(--iai-success-bg)] text-[var(--iai-success-text)] border-[var(--iai-success-border)]',
   warning:

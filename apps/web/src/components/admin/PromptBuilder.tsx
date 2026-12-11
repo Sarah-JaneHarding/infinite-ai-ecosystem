@@ -50,7 +50,7 @@ export function PromptBuilder() {
       </div>
 
       <ModularCard
-        hue="violet"
+        accent="accent"
         eyebrow="Prompt registry"
         title="Champion prompts"
         emoji="🔧"

@@ -12,17 +12,19 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const BASE =
-  'inline-flex items-center justify-center font-medium rounded-[var(--iai-radius-md)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50';
+  'inline-flex items-center justify-center font-medium rounded-[var(--iai-radius-md)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--iai-focus-ring)] focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50';
 
+// A fill always takes `--iai-primary-text` (white on the light fills, near-black on the bright
+// dark ones; checked at 4.5:1 in both themes by test/theme-contrast.spec.ts). The destructive
+// variant has no darker hover fill that is proven in both themes, so it lifts with a shadow.
 const VARIANTS: Record<ButtonVariant, string> = {
   primary:
-    'bg-[var(--iai-primary)] text-[var(--iai-primary-text)] hover:bg-[var(--iai-primary-deep)] focus-visible:ring-[var(--iai-primary)]',
+    'bg-[var(--iai-primary)] text-[var(--iai-primary-text)] hover:bg-[var(--iai-primary-deep)]',
   secondary:
-    'border border-[var(--iai-border)] bg-[var(--iai-bg)] text-[var(--iai-text)] hover:bg-[var(--iai-bg-subtle)] focus-visible:ring-[var(--iai-primary)]',
-  ghost:
-    'bg-transparent text-[var(--iai-text)] hover:bg-[var(--iai-bg-subtle)] focus-visible:ring-[var(--iai-primary)]',
+    'border border-[var(--iai-input-border)] bg-[var(--iai-bg)] text-[var(--iai-text)] hover:bg-[var(--iai-surface)]',
+  ghost: 'bg-transparent text-[var(--iai-text)] hover:bg-[var(--iai-surface)]',
   destructive:
-    'bg-[var(--iai-red)] text-white hover:bg-[var(--iai-red-deep)] focus-visible:ring-[var(--iai-red)]',
+    'bg-[var(--iai-danger)] text-[var(--iai-primary-text)] hover:shadow-[var(--iai-shadow-md)]',
 };
 
 const SIZES: Record<ButtonSize, string> = {

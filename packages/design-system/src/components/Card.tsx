@@ -1,10 +1,14 @@
 import type { ReactNode } from 'react';
 
-export type CardHue =
-  'red' | 'orange' | 'amber' | 'green' | 'teal' | 'blue' | 'indigo' | 'violet';
+/**
+ * The header's top-edge accent, a small token set (docs/BRAND_KIT.md). `muted` is the neutral
+ * choice. Colour is never the only signal: the card's eyebrow and title are always text.
+ */
+export type CardAccent =
+  'primary' | 'accent' | 'highlight' | 'success' | 'danger' | 'muted';
 
 export interface ModularCardProps {
-  readonly hue?: CardHue;
+  readonly accent?: CardAccent;
   readonly eyebrow?: string;
   readonly title: string;
   readonly emoji?: string;
@@ -16,19 +20,18 @@ export interface ModularCardProps {
   readonly className?: string;
 }
 
-const HUE_GRADIENTS: Record<CardHue, string> = {
-  red: 'from-[#e4483f] to-[#b11d15]',
-  orange: 'from-[#f2811f] to-[#b45706]',
-  amber: 'from-[#f5b400] to-[#a77a00]',
-  green: 'from-[#2fae66] to-[#1e7845]',
-  teal: 'from-[#159e94] to-[#0c6e67]',
-  blue: 'from-[#1565c0] to-[#0d47a1]',
-  indigo: 'from-[#4a4fc4] to-[#2b2f8d]',
-  violet: 'from-[#7b2fbe] to-[#5c1fa3]',
+// Full class names, so Tailwind finds them when it scans this package.
+const ACCENT_LINE: Record<CardAccent, string> = {
+  primary: 'bg-[var(--iai-primary)]',
+  accent: 'bg-[var(--iai-accent)]',
+  highlight: 'bg-[var(--iai-highlight)]',
+  success: 'bg-[var(--iai-success)]',
+  danger: 'bg-[var(--iai-danger)]',
+  muted: 'bg-[var(--iai-text-subtle)]',
 };
 
 export function ModularCard({
-  hue = 'blue',
+  accent = 'primary',
   eyebrow,
   title,
   emoji,
@@ -43,13 +46,16 @@ export function ModularCard({
     <article
       className={`iai-card-lift rounded-[var(--iai-radius-xl)] overflow-hidden bg-[var(--iai-bg)] border border-[var(--iai-border)] shadow-[var(--iai-shadow-md)] ${className}`}
     >
-      {/* 135° gradient header */}
+      {/* Neutral surface header with a 3 px accent line on its top edge */}
       <div
-        className={`bg-gradient-to-br ${HUE_GRADIENTS[hue]} p-[var(--iai-space-9)] text-white`}
-      >
+        aria-hidden
+        data-accent={accent}
+        className={`h-[3px] ${ACCENT_LINE[accent]}`}
+      />
+      <div className="bg-[var(--iai-surface)] p-[var(--iai-space-9)] text-[var(--iai-text)]">
         {eyebrow && (
           <p
-            className="uppercase tracking-widest text-xs opacity-80 mb-1"
+            className="uppercase tracking-widest text-xs text-[var(--iai-text-muted)] mb-1"
             style={{ fontFamily: 'var(--iai-font-mono)' }}
           >
             {eyebrow}
@@ -63,7 +69,7 @@ export function ModularCard({
           )}
           <h2
             className="text-xl font-bold leading-tight"
-            style={{ fontFamily: 'var(--iai-font-title)' }}
+            style={{ fontFamily: 'var(--iai-font-display)' }}
           >
             {title}
           </h2>
@@ -75,7 +81,7 @@ export function ModularCard({
         {(status ?? duration) && (
           <div className="flex items-center justify-between mb-[var(--iai-space-8)]">
             {status && (
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-[var(--iai-bg-subtle)] text-[var(--iai-text-subtle)] border border-[var(--iai-border)]">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-[var(--iai-surface)] text-[var(--iai-text-subtle)] border border-[var(--iai-border)]">
                 {status}
               </span>
             )}
@@ -93,7 +99,7 @@ export function ModularCard({
         {cta && (
           <button
             onClick={onCtaClick}
-            className="mt-[var(--iai-space-8)] w-full py-2.5 rounded-[var(--iai-radius-md)] text-sm font-medium text-[var(--iai-primary)] border border-[var(--iai-primary)] hover:bg-[var(--iai-primary)] hover:text-white transition-colors"
+            className="mt-[var(--iai-space-8)] w-full py-2.5 rounded-[var(--iai-radius-md)] text-sm font-medium text-[var(--iai-primary)] border border-[var(--iai-primary)] hover:bg-[var(--iai-primary)] hover:text-[var(--iai-primary-text)] transition-colors"
           >
             {cta}
           </button>

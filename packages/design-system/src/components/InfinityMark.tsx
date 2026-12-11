@@ -1,50 +1,55 @@
+import { useId } from 'react';
+
 /**
- * The INFINITE-AI identity mark: two overlapping circles (r=20) rendered as a
- * lemniscate-style symbol with the eight-hue spectrum gradient clipped inside.
- * Fully accessible: role="img" + aria-label so screen readers announce the brand.
+ * The INFINITE-AI identity mark: the Lemniscate, one continuous cubic bezier path with no
+ * start and no end (docs/BRAND_KIT.md, "Mark"). The stroke runs left to right from Neural
+ * Violet (`--iai-accent`) to Plasma Cyan (`--iai-primary`); it is never reversed.
+ *
+ * Wordmark and clear-space rules belong to the page that places the mark, not to this
+ * component. Accessible: role="img" + aria-label so screen readers announce the brand.
  */
 
 export interface InfinityMarkProps {
+  /** Rendered width in px; the height is half of it (the mark is 64 by 32). */
   readonly size?: number;
   readonly label?: string;
   readonly className?: string;
 }
+
+const LEMNISCATE =
+  'M16 8 C 5 8 5 24 16 24 C 27 24 37 8 48 8 C 59 8 59 24 48 24 C 37 24 27 8 16 8 Z';
 
 export function InfinityMark({
   size = 48,
   label = 'Infinite AI',
   className,
 }: InfinityMarkProps) {
-  const id = 'iai-spectrum-grad';
+  // One gradient id per instance, so two marks on a page do not share (or break) a gradient.
+  const id = `iai-mark-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
   return (
     <svg
       role="img"
       aria-label={label}
       width={size}
-      height={size}
-      viewBox="0 0 80 40"
+      height={size / 2}
+      viewBox="0 0 64 32"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       className={className}
     >
       <defs>
         <linearGradient id={id} x1="0%" y1="0%" x2="100%" y2="0%">
-          <stop offset="0%" stopColor="#e4483f" />
-          <stop offset="14%" stopColor="#f2811f" />
-          <stop offset="28%" stopColor="#f5b400" />
-          <stop offset="42%" stopColor="#2fae66" />
-          <stop offset="57%" stopColor="#159e94" />
-          <stop offset="71%" stopColor="#1565c0" />
-          <stop offset="85%" stopColor="#4a4fc4" />
-          <stop offset="100%" stopColor="#7b2fbe" />
+          <stop offset="0%" stopColor="var(--iai-accent)" />
+          <stop offset="100%" stopColor="var(--iai-primary)" />
         </linearGradient>
       </defs>
-      {/* Left circle */}
-      <circle cx="20" cy="20" r="20" fill={`url(#${id})`} fillOpacity="0.15" />
-      <circle cx="20" cy="20" r="20" stroke={`url(#${id})`} strokeWidth="3" fill="none" />
-      {/* Right circle */}
-      <circle cx="60" cy="20" r="20" fill={`url(#${id})`} fillOpacity="0.15" />
-      <circle cx="60" cy="20" r="20" stroke={`url(#${id})`} strokeWidth="3" fill="none" />
+      <path
+        d={LEMNISCATE}
+        stroke={`url(#${id})`}
+        strokeWidth="3"
+        strokeLinejoin="round"
+        fill="none"
+      />
     </svg>
   );
 }

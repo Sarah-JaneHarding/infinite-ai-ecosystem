@@ -25,7 +25,7 @@ export function SmdDashboard({ pendingApprovals }: Props) {
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
         <ModularCard
-          hue="indigo"
+          accent="accent"
           eyebrow="Approvals"
           title="Awaiting your decision"
           emoji="✅"
@@ -47,7 +47,7 @@ export function SmdDashboard({ pendingApprovals }: Props) {
         </ModularCard>
 
         <ModularCard
-          hue="teal"
+          accent="primary"
           eyebrow="Support tiers"
           title="Learner distribution"
           emoji="👥"
@@ -60,7 +60,7 @@ export function SmdDashboard({ pendingApprovals }: Props) {
         </ModularCard>
 
         <ModularCard
-          hue="blue"
+          accent="primary"
           eyebrow="PD Studio"
           title="Professional development"
           emoji="🎓"

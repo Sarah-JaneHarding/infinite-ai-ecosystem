@@ -23,7 +23,7 @@ const STYLES: Record<PillStatus, string> = {
   rejected:
     'bg-[var(--iai-error-bg)] text-[var(--iai-error-text)] border-[var(--iai-error-border)]',
   draft:
-    'bg-[var(--iai-bg-subtle)] text-[var(--iai-text-subtle)] border-[var(--iai-border)]',
+    'bg-[var(--iai-surface)] text-[var(--iai-text-subtle)] border-[var(--iai-border)]',
   live: 'bg-[var(--iai-info-bg)] text-[var(--iai-info-text)] border-[var(--iai-info-border)]',
 };
 

@@ -200,7 +200,7 @@ export function TeacherStudio({
         {flow === 'idle' && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
             <ModularCard
-              hue="blue"
+              accent="primary"
               eyebrow="Daily flow"
               title="Give me tomorrow's lesson"
               emoji="📚"
@@ -215,7 +215,7 @@ export function TeacherStudio({
             </ModularCard>
 
             <ModularCard
-              hue="green"
+              accent="success"
               eyebrow="Learner support"
               title="This learner is stuck"
               emoji="🤝"

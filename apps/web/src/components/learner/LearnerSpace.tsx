@@ -56,7 +56,7 @@ export function LearnerSpace() {
             {availableActivities.map((activity) => (
               <ModularCard
                 key={activity.activityId}
-                hue="amber"
+                accent="highlight"
                 eyebrow={ACTIVITY_TYPE_LABEL[activity.type] ?? activity.type}
                 title={activity.title}
                 emoji={activityTypeEmoji(activity.type)}

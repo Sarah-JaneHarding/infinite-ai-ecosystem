@@ -32,7 +32,7 @@ export function HodConsole({ pending }: Props) {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
         <ModularCard
-          hue="teal"
+          accent="primary"
           eyebrow="Approvals"
           title="Pending review"
           emoji="✅"
@@ -88,7 +88,7 @@ export function HodConsole({ pending }: Props) {
         </ModularCard>
 
         <ModularCard
-          hue="blue"
+          accent="primary"
           eyebrow="Coverage"
           title="Curriculum progress"
           emoji="📊"

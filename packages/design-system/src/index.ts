@@ -21,7 +21,7 @@ export { StatusPill } from './components/StatusPill';
 
 export type { InfinityMarkProps } from './components/InfinityMark';
 export type { ButtonProps, ButtonVariant, ButtonSize } from './components/Button';
-export type { CardProps, ModularCardProps, CardHue } from './components/Card';
+export type { CardProps, ModularCardProps, CardAccent } from './components/Card';
 export type { BadgeProps, BadgeVariant } from './components/Badge';
 export type { StatusPillProps, PillStatus } from './components/StatusPill';
 
