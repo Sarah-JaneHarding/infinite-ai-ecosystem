@@ -273,6 +273,33 @@ describe('legacy aliases: the components PR must empty this allow-list', () => {
     }
   });
 
+  it('each legacy alias maps to the pinned brand token (amber is a background: the warning background)', () => {
+    const expected: Record<string, string> = {
+      '--iai-font-title': 'var(--iai-font-display)',
+      '--iai-red': 'var(--iai-danger)',
+      '--iai-orange': 'var(--iai-highlight)',
+      '--iai-amber': 'var(--iai-warning-bg)',
+      '--iai-amber-deep': 'var(--iai-warning-border)',
+      '--iai-green': 'var(--iai-success)',
+      '--iai-teal': 'var(--iai-primary)',
+      '--iai-teal-deep': 'var(--iai-primary-deep)',
+      '--iai-blue': 'var(--iai-primary)',
+      '--iai-blue-deep': 'var(--iai-primary-deep)',
+      '--iai-indigo': 'var(--iai-accent)',
+      '--iai-violet': 'var(--iai-accent)',
+    };
+    const tokens = themeTokens('light');
+    for (const [name, value] of Object.entries(expected)) {
+      expect(tokens.get(name), name).toBe(value);
+    }
+    // The remaining deep partners darken their base by 30 percent.
+    for (const hue of ['red', 'orange', 'green', 'indigo', 'violet']) {
+      expect(tokens.get(`--iai-${hue}-deep`), hue).toMatch(
+        /^color-mix\(in srgb, var\(--iai-[a-z]+\) 70%, #000000\)$/,
+      );
+    }
+  });
+
   it('legacy ts keys are exactly the pinned list (the components PR must empty it)', () => {
     expect(Object.keys(LEGACY_HUES).sort()).toEqual([...LEGACY_TS_KEYS].sort());
     for (const value of Object.values(LEGACY_HUES)) expect(value).toMatch(HEX);

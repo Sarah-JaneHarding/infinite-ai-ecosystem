@@ -164,8 +164,10 @@
   --iai-red-deep: color-mix(in srgb, var(--iai-danger) 70%, #000000);
   --iai-orange: var(--iai-highlight);
   --iai-orange-deep: color-mix(in srgb, var(--iai-highlight) 70%, #000000);
-  --iai-amber: var(--iai-highlight);
-  --iai-amber-deep: color-mix(in srgb, var(--iai-highlight) 70%, #000000);
+  /* amber is only ever used as a BACKGROUND under --iai-warning-text (banners, chips), so it
+     maps to the warning background, not to the text-safe gold. */
+  --iai-amber: var(--iai-warning-bg);
+  --iai-amber-deep: var(--iai-warning-border);
   --iai-green: var(--iai-success);
   --iai-green-deep: color-mix(in srgb, var(--iai-success) 70%, #000000);
   --iai-teal: var(--iai-primary);

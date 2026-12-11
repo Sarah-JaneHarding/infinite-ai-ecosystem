@@ -18,7 +18,7 @@ function withValues(base: TokenMap, changes: Record<string, string>): TokenMap {
 
 describe('pair list', () => {
   it('covers text, links, brand colours as text, fills, controls and status', () => {
-    const pairs = pairList();
+    const pairs = pairList('light');
     const has = (fg: string, bg: string): boolean =>
       pairs.some((p) => p.fg === `--iai-${fg}` && p.bg === `--iai-${bg}`);
     expect(has('text', 'surface-raised')).toBe(true);
@@ -46,14 +46,14 @@ describe.each(THEMES)('%s theme contrast', (theme) => {
   const tokens = themeTokens(theme);
 
   it('resolves every token in the pair list to a hex', () => {
-    for (const p of pairList()) {
+    for (const p of pairList(theme)) {
       expect(resolveHex(tokens, p.fg), `${theme} ${p.fg}`).toMatchObject({ ok: true });
       expect(resolveHex(tokens, p.bg), `${theme} ${p.bg}`).toMatchObject({ ok: true });
     }
   });
 
   it('meets every pair in the list', () => {
-    expect(checkPairs(tokens)).toEqual([]);
+    expect(checkPairs(tokens, pairList(theme))).toEqual([]);
   });
 
   it('keeps the focus ring and the input border at 3:1 or more on every surface', () => {
@@ -68,6 +68,34 @@ describe.each(THEMES)('%s theme contrast', (theme) => {
         ).toBeGreaterThanOrEqual(3);
       }
     }
+  });
+});
+
+describe('what the components draw today, and what dark needs instead', () => {
+  it('light: white text on every fill the app uses it on, and the amber alias, pass 4.5:1', () => {
+    const pairs = pairList('light');
+    const white = pairs.filter((p) => p.fg === '#ffffff');
+    expect(white.length).toBeGreaterThanOrEqual(15);
+    expect(checkPairs(themeTokens('light'), pairs)).toEqual([]);
+    expect(
+      pairs.some((p) => p.fg === '--iai-warning-text' && p.bg === '--iai-amber'),
+    ).toBe(true);
+  });
+
+  it('dark: the token pairs a component should use on a brand fill pass 4.5:1', () => {
+    const pairs = pairList('dark').filter(
+      (p) => p.fg === '--iai-on-fill' || p.fg === '--iai-primary-text',
+    );
+    expect(pairs.length).toBeGreaterThanOrEqual(10);
+    expect(checkPairs(themeTokens('dark'), pairs)).toEqual([]);
+  });
+
+  it('dark: the amber alias and the legacy hues as text still pass, as before', () => {
+    const pairs = pairList('dark').filter(
+      (p) => p.bg === '--iai-amber' || p.what === 'legacy alias as text',
+    );
+    expect(pairs.length).toBeGreaterThan(8);
+    expect(checkPairs(themeTokens('dark'), pairs)).toEqual([]);
   });
 });
 
@@ -147,6 +175,24 @@ describe('failure paths: the same checker rejects low contrast', () => {
     ).toBe(true);
     expect(
       problems.some((p) => p.includes('--iai-primary') && p.includes('on --iai-bg')),
+    ).toBe(true);
+  });
+
+  it('rejects the amber alias mapped to the text-safe gold (it is a background under warning text)', () => {
+    const fixture = withValues(light, { '--iai-amber': 'var(--iai-highlight)' });
+    const problems = checkPairs(fixture, pairList('light'));
+    expect(
+      problems.some((p) => p.includes('--iai-warning-text') && p.includes('--iai-amber')),
+    ).toBe(true);
+  });
+
+  it('rejects white text on a Plasma Cyan primary fill', () => {
+    const fixture = withValues(light, { '--iai-primary': '#5bc8ec' });
+    const problems = checkPairs(fixture, pairList('light'));
+    expect(
+      problems.some(
+        (p) => p.includes('white text on a fill') && p.includes('--iai-primary '),
+      ),
     ).toBe(true);
   });
 

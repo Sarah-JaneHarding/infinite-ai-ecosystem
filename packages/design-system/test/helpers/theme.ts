@@ -67,17 +67,37 @@ export function darkOnlyNames(
 
 const HEX = /^#[0-9a-f]{6}$/i;
 const VAR = /^var\((--iai-[a-z0-9-]+)\)$/;
+const MIX =
+  /^color-mix\(in srgb, (var\(--iai-[a-z0-9-]+\)|#[0-9a-f]{6}) (\d+)%, #000000\)$/i;
+
+function darken(hex: string, keepPercent: number): string {
+  const n = parseInt(hex.slice(1), 16);
+  const channel = (shift: number): string =>
+    Math.round((((n >> shift) & 255) * keepPercent) / 100)
+      .toString(16)
+      .padStart(2, '0');
+  return `#${channel(16)}${channel(8)}${channel(0)}`;
+}
 
 /** Resolve a token (following `var(--iai-x)` chains) to a 6-digit hex, or say why not. */
 export function resolveHex(
   tokens: TokenMap,
   name: string,
 ): { ok: true; hex: string } | { ok: false; why: string } {
+  if (HEX.test(name)) return { ok: true, hex: name };
   let current = name;
   for (let depth = 0; depth < 8; depth++) {
     const value = tokens.get(current);
     if (value === undefined) return { ok: false, why: `${current} is not defined` };
     if (HEX.test(value)) return { ok: true, hex: value };
+    const mix = MIX.exec(value);
+    if (mix?.[1] !== undefined && mix[2] !== undefined) {
+      const base = resolveHex(
+        tokens,
+        mix[1].startsWith('#') ? mix[1] : mix[1].slice(4, -1),
+      );
+      return base.ok ? { ok: true, hex: darken(base.hex, Number(mix[2])) } : base;
+    }
     const ref = VAR.exec(value);
     if (ref?.[1] === undefined) {
       return { ok: false, why: `${current} is "${value}", not a hex or a var()` };
@@ -97,12 +117,72 @@ export interface ContrastPair {
 const SURFACES = ['bg', 'surface', 'surface-raised'] as const;
 const STATUSES = ['success', 'warning', 'error', 'info'] as const;
 
-/** The pair list: text 4.5, large or UI 3. Names are `--iai-` tokens without the prefix. */
-export function pairList(): readonly ContrastPair[] {
+const WHITE = '#ffffff';
+/** Fills the app draws behind literal white text today (primary, accent, status and legacy aliases). */
+const WHITE_FILLS = [
+  'primary',
+  'primary-deep',
+  'accent',
+  'success',
+  'danger',
+  'blue',
+  'blue-deep',
+  'green',
+  'green-deep',
+  'red',
+  'red-deep',
+  'orange',
+  'orange-deep',
+  'violet',
+  'violet-deep',
+  'teal',
+  'indigo',
+] as const;
+
+/**
+ * The pair list: text 4.5, large or UI 3. Names are `--iai-` tokens without the prefix.
+ * `light` adds the pairs the components draw today (literal white on a fill); in dark those
+ * fail and are recorded in OQ-065, so dark has the token pairs a component should use instead.
+ */
+export function pairList(theme: ThemeName = 'light'): readonly ContrastPair[] {
   const pairs: ContrastPair[] = [];
   const add = (fg: string, bg: string, min: number, what: string): void => {
-    pairs.push({ fg: `--iai-${fg}`, bg: `--iai-${bg}`, min, what });
+    pairs.push({
+      fg: fg.startsWith('#') ? fg : `--iai-${fg}`,
+      bg: `--iai-${bg}`,
+      min,
+      what,
+    });
   };
+  // How the app uses these today: the amber alias as a background under warning text, and the
+  // retired hues as text on the page or a surface.
+  add('warning-text', 'amber', 4.5, 'warning text on the amber alias (banners, chips)');
+  for (const hue of ['red', 'blue', 'green', 'orange', 'violet']) {
+    for (const bg of ['bg', 'surface'] as const)
+      add(hue, bg, 4.5, 'legacy alias as text');
+  }
+  if (theme === 'light') {
+    for (const fill of WHITE_FILLS) add(WHITE, fill, 4.5, 'white text on a fill');
+  } else {
+    for (const fill of [
+      'primary',
+      'primary-deep',
+      'accent',
+      'success',
+      'danger',
+      'highlight',
+    ]) {
+      add(
+        'on-fill',
+        fill,
+        4.5,
+        'dark text on a brand fill (the pair components should use)',
+      );
+    }
+    for (const fill of ['primary', 'accent', 'success', 'danger', 'highlight']) {
+      add('primary-text', fill, 4.5, 'brand primaryText on a brand fill');
+    }
+  }
   for (const fg of ['text', 'text-soft', 'text-muted', 'text-subtle']) {
     for (const bg of SURFACES) add(fg, bg, 4.5, 'text');
   }
@@ -131,7 +211,7 @@ export function pairList(): readonly ContrastPair[] {
 /** Check a pair list against a token map. Returns problems; empty means every pair passes. */
 export function checkPairs(
   tokens: TokenMap,
-  pairs: readonly ContrastPair[] = pairList(),
+  pairs: readonly ContrastPair[] = pairList('light'),
 ): string[] {
   const problems: string[] = [];
   for (const p of pairs) {

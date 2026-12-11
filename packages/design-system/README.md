@@ -15,6 +15,8 @@ Design tokens, components, and the infinity mark — the shared visual language 
   `FONTS` `{ display, body, mono }` (Space Grotesk, Inter, Space Mono), `SPACE`, `RADIUS`,
   `MOTION`, `STATUS_COLORS` (light) and `STATUS_COLORS_DARK`. `LEGACY_HUES` (merged into `COLORS`)
   stays until the components PR; the light palette awaits the owner's confirmation (OQ-065).
+  `apps/web` loads `tokens.css`, so the app is light by default from merge; the components and
+  web migration follow and this change should not ship to users without it.
 - `components/` — `InfinityMark`, `Button`, `Card`/`ModularCard` (the card used per role
   hue — see `apps/web/src/lib/roles.ts`'s `ROLE_HUE`), `Badge`, `StatusPill`.
 - `brand/` — the Ops brand tokens, vendored by `pnpm brand:sync` (a byte copy; do not edit by

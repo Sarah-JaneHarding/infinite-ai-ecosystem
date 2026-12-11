@@ -18,7 +18,8 @@ project is pre-1.0 until Stage 18's exit gate passes and a pilot school is live.
     `--iai-focus-ring`, `--iai-link`, `--iai-link-accent`, `--iai-fill-*`. Status tokens are redefined from the brand per theme.
   - `tokens.ts` exports `COLORS` (brand roles), `FONTS` `{ display, body, mono }`, `STATUS_COLORS` and `STATUS_COLORS_DARK`; `SPECTRUM` and `CARD_GRADIENT` are removed.
     The retired hue names stay as one marked legacy block in the CSS and `LEGACY_HUES` in the TS until the components PR migrates their users.
-  - `theme-contrast.spec.ts` checks 47 contrast pairs per theme (text 4.5:1, input border and focus ring 3:1). `BRAND_KIT.md` follows the Ops values; the light palette awaits the owner (OQ-065).
+  - `theme-contrast.spec.ts` checks 75 contrast pairs in light and 69 in dark (text 4.5:1, input border and focus ring 3:1). `BRAND_KIT.md` follows the Ops values; the light palette awaits the owner (OQ-065).
+  - **Takes effect at merge** (`globals.css` imports `tokens.css`): the app is light for everyone including OS-dark users, the retired hue aliases change colour, `--iai-font-title` becomes the Space Grotesk stack (system fallback until the fonts task), and `CapsCanonConsole.tsx`'s OS-driven `dark:` classes now sit on a light page. The components and web migration follow; do not ship this to users without it. White text on the dark theme's bright fills fails (OQ-065) and is fixed in that migration.
 
 ### Added
 
