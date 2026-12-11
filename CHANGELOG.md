@@ -16,7 +16,7 @@ project is pre-1.0 until Stage 18's exit gate passes and a pilot school is live.
   - `pnpm brand:sync <Ops checkout>` copies the Ops `brand.tokens.json`, `brand.tokens.css` and `fonts.manifest.json` byte for byte
     (version `75b604bbd6368008`), refuses if the `version` does not recompute, and generates `theme.generated.css` (dark colours under
     `:root[data-theme='dark']`, shared font and radius variables at `:root`). `readBrand()` and `brandVersion()` read them.
-  - `brand-vendored.spec.ts` checks the version recipe, css against json, fonts against json, the generated file against a fresh
+  - `brand-vendored.spec.ts` checks the version recipe, css values against json, font families against json, the generated file against a fresh
     regeneration, no duplicate `--iai-*` name in a block, and 16 text-on-background pairs at 4.5:1. No token, component or app change.
 - **CI check that `npm install` keeps working** (`.github/workflows/ci.yml`, OQ-049)
   - New `npm install compatibility` job (`npm-install`): installs with `npm install --ignore-scripts --no-package-lock` and fails
