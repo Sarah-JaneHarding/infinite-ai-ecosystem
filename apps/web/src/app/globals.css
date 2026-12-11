@@ -71,3 +71,86 @@ body {
   font-weight: 600;
   z-index: 9999;
 }
+
+/* ── Approval queue item transitions ──────────────────────────────────────── */
+.iai-approval-row {
+  transition:
+    opacity var(--iai-duration-slow) var(--iai-easing-default),
+    transform var(--iai-duration-slow) var(--iai-easing-default),
+    background-color var(--iai-duration-fast) var(--iai-easing-default);
+}
+
+.iai-approval-row > td {
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--iai-border);
+  transition:
+    padding-top var(--iai-duration-slow) var(--iai-easing-default),
+    padding-bottom var(--iai-duration-slow) var(--iai-easing-default),
+    border-color var(--iai-duration-slow) var(--iai-easing-default);
+}
+
+.iai-approval-cell {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows var(--iai-duration-slow) var(--iai-easing-default);
+}
+
+.iai-approval-cell-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+.iai-approval-row[data-transition-state='entering'] {
+  opacity: 0;
+  transform: translateY(6px);
+}
+
+.iai-approval-row[data-transition-state='exiting'] {
+  opacity: 0;
+  transform: translateY(-4px);
+  pointer-events: none;
+}
+
+.iai-approval-row[data-transition-state='entering'] > td,
+.iai-approval-row[data-transition-state='exiting'] > td {
+  padding-top: 0;
+  padding-bottom: 0;
+  border-bottom-color: transparent;
+}
+
+.iai-approval-row[data-transition-state='entering'] .iai-approval-cell,
+.iai-approval-row[data-transition-state='exiting'] .iai-approval-cell {
+  grid-template-rows: 0fr;
+}
+
+@starting-style {
+  .iai-approval-row[data-transition-state='entered'] {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.iai-approval-empty {
+  transition:
+    opacity var(--iai-duration-base) var(--iai-easing-default),
+    transform var(--iai-duration-base) var(--iai-easing-default);
+}
+
+@starting-style {
+  .iai-approval-empty {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .iai-approval-row,
+  .iai-approval-row > td,
+  .iai-approval-cell,
+  .iai-approval-empty {
+    transition: none;
+    transform: none;
+  }
+}
+

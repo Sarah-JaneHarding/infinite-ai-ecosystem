@@ -4,18 +4,20 @@
   "private": true,
   "description": "INFINITE-AI Education Ecosystem — multi-tenant, POPIA-safe SaaS for South African schools.",
   "license": "UNLICENSED",
-  "packageManager": "pnpm@10.33.0",
-  "engines": {
-    "node": ">=22.0.0",
-    "pnpm": ">=10.0.0"
-  },
+  "packageManager": "bun@1.4.0",
   "workspaces": [
     "apps/*",
     "packages/*"
   ],
+  "engines": {
+    "node": ">=22.0.0",
+    "pnpm": ">=10.0.0"
+  },
   "type": "module",
   "scripts": {
-    "build": "turbo run build",
+    "dev": "bun run --cwd apps/web dev",
+    "start": "bun run --cwd apps/web start",
+    "build": "turbo run build --filter=@infinite-ai/web...",
     "check:retention": "tsx scripts/check-retention-schedule.ts",
     "evals:run": "tsx scripts/evals-run.ts",
     "evals:gate": "tsx scripts/evals-gate.ts",
@@ -28,7 +30,6 @@
     "format:check": "prettier --check .",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
-    "prepare": "node scripts/install-hooks.mjs",
     "test": "turbo run test",
     "test:coverage": "turbo run test:coverage",
     "test:injection": "pnpm --filter @infinite-ai/guardrails test:injection",

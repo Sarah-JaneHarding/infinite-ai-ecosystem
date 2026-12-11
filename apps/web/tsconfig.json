@@ -1,6 +1,8 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
+    "module": "esnext",
+    "moduleResolution": "bundler",
     "jsx": "preserve",
     "lib": ["ES2023", "DOM", "DOM.Iterable"],
     "plugins": [{ "name": "next" }],
@@ -13,9 +15,7 @@
   "include": [
     "next-env.d.ts",
     "src/**/*",
-    "tests/**/*",
-    "scripts/**/*",
     ".next/types/**/*.ts"
   ],
-  "exclude": ["node_modules"]
+  "exclude": ["node_modules", "tests/**/*"]
 }

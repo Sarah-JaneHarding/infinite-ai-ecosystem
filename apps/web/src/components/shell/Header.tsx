@@ -54,7 +54,11 @@ export function Header({ role, tenantName, userName, approvalCount = 0 }: Header
         </div>
         <button
           type="button"
-          onClick={() => void signOut({ callbackUrl: '/sign-in' })}
+          onClick={() => {
+            void signOut({ redirect: false }).then(() => {
+              window.location.assign('/sign-in');
+            });
+          }}
           className="text-xs text-[var(--iai-text-subtle)] hover:text-[var(--iai-text)] transition-colors"
           aria-label="Sign out"
         >
