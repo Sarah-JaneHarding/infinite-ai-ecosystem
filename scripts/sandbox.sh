@@ -186,7 +186,29 @@ cmd_apps() {
 # The gateway gets ONLY the stub's address and NO real provider credential: any key in this shell is removed
 # from the command's environment, so a stray ANTHROPIC_API_KEYS cannot make a staging run cost money.
 cmd_staging() {
+  # `--with-keycloak-sync` switches on the application's Keycloak user sync (OQ-033 step 7) for this staging run
+  # only, so the integration can be checked end to end (docs/RUNBOOKS/keycloak-integration-check.md). Off by default:
+  # without it the web app never touches Keycloak users, as in the by-hand pilot path.
+  local with_sync=0 arg
+  for arg in "$@"; do
+    case "$arg" in
+      --with-keycloak-sync) with_sync=1 ;;
+      *) die "unknown option '$arg' (staging takes --with-keycloak-sync, nothing else)." ;;
+    esac
+  done
   need_docker; ensure_env
+  local apps_files=(-f infra/docker/compose.apps.yml -f infra/sandbox/compose.staging.yml)
+  if [ "$with_sync" = 1 ]; then
+    # The secret is NOT read here or exported: Compose interpolates it from the generated env file inside the overlay,
+    # so it never appears in an argument, an environment variable of this script, or the screen. This only checks it
+    # is there, to give a useful message instead of a Compose error.
+    if [ -z "$(grep -m1 '^KEYCLOAK_PROVISIONER_CLIENT_SECRET=.' "$ENV_FILE" | cut -d= -f2-)" ]; then
+      die "KEYCLOAK_PROVISIONER_CLIENT_SECRET is missing from $ENV_FILE.
+  This sandbox was created before the provisioner client existed. Run 'pnpm sandbox reset', delete $ENV_FILE,
+  then run staging again (reset deletes only the sandbox's synthetic data)."
+    fi
+    apps_files+=(-f infra/sandbox/compose.keycloak-sync.yml)
+  fi
   compose up -d --wait postgres redis keycloak
   compose run --rm migrate
   compose --profile staging up -d --wait model-stub
@@ -195,13 +217,15 @@ cmd_staging() {
     echo "  (1) '127.0.0.1 host.docker.internal' in /etc/hosts for your browser, and"
     echo "  (2) Keycloak published beyond loopback: SANDBOX_KEYCLOAK_BIND=0.0.0.0 pnpm sandbox up"
   fi
+  # A stray KEYCLOAK_PROVISIONER_* in your shell is removed like a stray provider key: the env file is the one source.
   env -u ANTHROPIC_API_KEYS -u OPENAI_API_KEYS -u GOOGLE_API_KEYS -u LOCAL_MODEL_API_KEYS -u LOCAL_MODEL_BASE_URL \
+    -u KEYCLOAK_PROVISIONER_CLIENT_ID -u KEYCLOAK_PROVISIONER_CLIENT_SECRET \
     LOCAL_MODEL_BASE_URL=http://model-stub:11500/v1 \
     LOCAL_MODEL_API_KEYS=sandbox-stub-credential \
     GATEWAY_ROUTING_CONFIG=/repo/apps/gateway/routing.stub.json \
     DATA_PLANE_NETWORK="${PROJECT}_default" \
     docker compose -p "$APPS_PROJECT" --env-file "$ENV_FILE" \
-      -f infra/docker/compose.apps.yml -f infra/sandbox/compose.staging.yml up -d --build --wait
+      "${apps_files[@]}" up -d --build --wait
   cat <<MSG
 
 Staging is up.  The platform is running with a STAND-IN model: nothing has been sent to any provider.
@@ -214,6 +238,14 @@ is validated will fail that validation here — that is the platform failing clo
 For real model output use test credentials with a spend limit:  ANTHROPIC_API_KEYS=... pnpm sandbox apps
 Stop with:  pnpm sandbox staging-down
 MSG
+  if [ "$with_sync" = 1 ]; then
+    cat <<MSG
+
+Keycloak sync is ON for this run. Follow docs/RUNBOOKS/keycloak-integration-check.md. Expect, with no mail server
+configured, that an invitation shows "could not be updated" even though its Keycloak user was created: the runbook
+says why (OQ-048 (d)) and what to look at.
+MSG
+  fi
 }
 
 cmd_staging_down() {
@@ -248,6 +280,7 @@ pnpm sandbox <command>
   env           generate infra/sandbox/.env if it does not exist  (--out <file> writes elsewhere)
   doctor        check the prerequisites
   staging       the whole platform, UI included, on a stand-in model: no credentials, no spend
+                (--with-keycloak-sync also switches on the Keycloak user sync, to check it)
   staging-down  stop it
   build         pnpm build in the toolbox (compiles the whole platform in a clean container)
   apps          build and start web + worker + gateway (needs model credentials in your shell)
@@ -286,7 +319,7 @@ case "${1:-}" in
     ;;
   apps) cmd_apps ;;
   apps-down) cmd_apps_down ;;
-  staging) cmd_staging ;;
+  staging) shift; cmd_staging "$@" ;;
   staging-down) cmd_staging_down ;;
   observability) need_docker; ensure_env; compose --profile observability up -d --wait ;;
   ""|-h|--help|help) usage ;;

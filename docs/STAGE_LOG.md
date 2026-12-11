@@ -12570,3 +12570,36 @@ Source: a conflict between the Google AI Studio and GitHub copies of `apps/web/s
 | Full unit tier, coverage thresholds, `verify:stage`         | **NOT RUN** locally               |
 | Ratify route unit test                                      | **NOT DONE**                      |
 | Rollback: revert; one route file and one spec, no schema    | PASS                              |
+
+## Stage 153 — slice 7e: an opt-in way to check the Keycloak sync in staging, and the check as a runbook
+
+**What changed.** `pnpm sandbox staging --with-keycloak-sync` adds `infra/sandbox/compose.keycloak-sync.yml`, which gives the **web** container the
+`infinite-ai-provisioner` client id and, interpolated from the generated env file, its secret. Off by default, and in a separate overlay on purpose: a
+pass-through in `compose.apps.yml` was tried first and `docker compose config` showed it copying the secret into the web container even without the flag
+(the env file always holds it, for the realm import). The script strips a stray `KEYCLOAK_PROVISIONER_*` from your shell, never exports or prints the secret,
+refuses an unknown option, and stops with a useful message if the env file predates the provisioner client. `docs/RUNBOOKS/keycloak-integration-check.md` is
+the procedure: what to click, what to expect at each step, and a results table. Context: Stage 150 ran the Admin client natively against Keycloak 26.0.8;
+what remained unproven was `reconcile.ts` and the database wiring in the Docker stack.
+
+**A finding, from reading the code, not yet observed running (OQ-065).** With no SMTP (OQ-048 (d)) `reconcile.ts` always fails at `sendActionsEmail`, so
+every invitation ends `FAILED (unavailable)` and the account made from it is unmanaged: suspend and role changes are not mirrored to Keycloak. The runbook
+treats it as a known gap (Path A) and shows the full chain with SMTP (Path B). Nothing was changed in the sync code.
+
+**Tests.** `sandbox.spec.ts` (+8): the script is **run** with a stand-in `docker` that records each call, not read as text: sync off by default; stray shell
+variables stripped with or without the flag; the overlay added only with the flag; the secret never in an argument, an exported variable or the output;
+the old-env-file refusal; unknown options refused; provider-key stripping and the stand-in model wiring unchanged. Mutation-checked: overlay always added,
+stripping removed, secret exported, and unknown options ignored each fail one test. One guard that looked for the first mention of `compose.apps.yml` was
+re-pointed at the command that actually starts the apps. A first version of the "missing secret" path aborted silently under `set -e`: the test caught it.
+`docker compose config` (Docker's own parser) confirmed: no provisioner variables in the web environment without the flag, both with it, and a refusal when
+the secret is missing.
+
+**Not verified.** Nothing was started: there is no Docker daemon here. The runbook has **not been followed on a real machine**; the sign-in redirect to
+`host.docker.internal:8180` on Windows with a loopback-only Keycloak port is a suspected problem I could not test (the runbook gives the workaround).
+
+| Exit gate item                                              | Result                                     |
+| ----------------------------------------------------------- | ------------------------------------------ |
+| Sync off by default; secret never in the web container then | PASS (script run; `docker compose config`) |
+| Secret never in an argument, export or output               | PASS (script run; mutation-checked)        |
+| Runbook followed end to end on a real stack                 | **NOT DONE**                               |
+| OQ-065 decided                                              | **OPEN**                                   |
+| `pnpm lint`, `pnpm typecheck`, unit tests                   | PASS (security 145)                        |

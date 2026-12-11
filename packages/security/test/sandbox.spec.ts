@@ -1,5 +1,13 @@
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import {
+  chmodSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -406,8 +414,11 @@ describe('the staging sandbox (a stand-in model, no credentials, no spend)', () 
 
   it('starts the stub and waits for it before the apps that depend on it', () => {
     expect(stagingFn.indexOf('model-stub')).toBeGreaterThan(-1);
+    // Against the command that actually starts the apps, not the earlier declaration of which files it uses.
+    const startsApps = stagingFn.indexOf('docker compose -p "$APPS_PROJECT"');
+    expect(startsApps).toBeGreaterThan(-1);
     expect(stagingFn.indexOf('--profile staging up -d --wait model-stub')).toBeLessThan(
-      stagingFn.indexOf('compose.apps.yml'),
+      startsApps,
     );
   });
 
@@ -419,6 +430,124 @@ describe('the staging sandbox (a stand-in model, no credentials, no spend)', () 
   it('offers `staging`, `staging-down` and `build` as commands', () => {
     for (const command of ['staging', 'staging-down', 'build']) {
       expect(script).toMatch(new RegExp(`^  ${command}\\) `, 'm'));
+    }
+  });
+});
+
+// `pnpm sandbox staging --with-keycloak-sync` (OQ-033 step 7). The script is RUN, with a stand-in `docker`
+// that records what each call receives, so the flag handling and the secret handling are tested as shell, not
+// as text. The stand-in answers `info` and `compose version` and logs every other call.
+describe('staging --with-keycloak-sync', () => {
+  const SECRET = 'provisioner-secret-for-the-test-0123456789';
+  const bin = join(scratch, 'fake-docker-bin');
+  mkdirSync(bin, { recursive: true });
+  writeFileSync(
+    join(bin, 'docker'),
+    [
+      '#!/usr/bin/env bash',
+      'if [ "$1" = info ]; then exit 0; fi',
+      'if [ "$1" = compose ] && [ "$2" = version ]; then echo 2.30.0; exit 0; fi',
+      '{',
+      '  printf "ARGS:%s\\n" "$*"',
+      '  printf "ID:%s\\n" "${KEYCLOAK_PROVISIONER_CLIENT_ID-<unset>}"',
+      '  printf "SECRET:%s\\n" "${KEYCLOAK_PROVISIONER_CLIENT_SECRET-<unset>}"',
+      '} >> "$FAKE_DOCKER_LOG"',
+      'exit 0',
+      '',
+    ].join('\n'),
+  );
+  chmodSync(join(bin, 'docker'), 0o755);
+
+  function run(args: string[], envFile: string, shell: Record<string, string> = {}) {
+    const log = join(scratch, `docker-${Math.random().toString(36).slice(2)}.log`);
+    writeFileSync(log, '');
+    const result = spawnSync('bash', [SCRIPT, 'staging', ...args], {
+      cwd: ROOT,
+      encoding: 'utf8',
+      env: {
+        PATH: `${bin}:/usr/local/bin:/usr/bin:/bin`,
+        SANDBOX_ENV_FILE: envFile,
+        FAKE_DOCKER_LOG: log,
+        ...shell,
+      },
+    });
+    // The one call that starts the apps (the others are the data plane and the stub).
+    const records = readFileSync(log, 'utf8').split('ARGS:').slice(1);
+    const apps = records.find((r) => r.includes('compose.apps.yml') && / up /.test(r));
+    return { result, records, apps, all: readFileSync(log, 'utf8') };
+  }
+  const envFile = (name: string, lines: string[]) => {
+    const file = join(scratch, name);
+    writeFileSync(file, `${lines.join('\n')}\n`);
+    return file;
+  };
+  const withSecret = envFile('with-secret.env', [
+    'POSTGRES_DB=x',
+    `KEYCLOAK_PROVISIONER_CLIENT_SECRET=${SECRET}`,
+  ]);
+
+  it('leaves the sync off by default: the keycloak-sync overlay is not part of the apps command', () => {
+    const { result, apps } = run([], withSecret);
+    expect(result.status, result.stderr).toBe(0);
+    expect(apps).toContain('compose.staging.yml');
+    expect(apps).not.toContain('compose.keycloak-sync.yml');
+  });
+
+  it('removes a stray provisioner variable from your shell, with or without the flag', () => {
+    for (const args of [[], ['--with-keycloak-sync']]) {
+      const { apps } = run(args, withSecret, {
+        KEYCLOAK_PROVISIONER_CLIENT_ID: 'from-the-shell',
+        KEYCLOAK_PROVISIONER_CLIENT_SECRET: 'from-the-shell-too',
+      });
+      expect(apps).toContain('ID:<unset>');
+      expect(apps).toContain('SECRET:<unset>');
+    }
+  });
+
+  it('with the flag, adds the overlay that gives the web app the provisioner client', () => {
+    const { result, apps } = run(['--with-keycloak-sync'], withSecret);
+    expect(result.status, result.stderr).toBe(0);
+    expect(apps).toContain('-f infra/sandbox/compose.keycloak-sync.yml');
+    expect(apps).toContain('compose.staging.yml'); // the stand-in model wiring stays
+  });
+
+  it('never exports the secret, puts it on a command line, or prints it', () => {
+    const { result, all } = run(['--with-keycloak-sync'], withSecret);
+    // Compose reads the secret from the env file inside the overlay; this script handles no copy of it.
+    expect(all).not.toContain(SECRET);
+    expect(result.stdout).not.toContain(SECRET);
+    expect(result.stderr).not.toContain(SECRET);
+  });
+
+  it('says what to expect when the flag is on, and nothing about it when it is off', () => {
+    expect(run(['--with-keycloak-sync'], withSecret).result.stdout).toContain(
+      'Keycloak sync is ON',
+    );
+    expect(run([], withSecret).result.stdout).not.toContain('Keycloak sync is ON');
+  });
+
+  it('refuses, before starting the apps, when the env file predates the provisioner client', () => {
+    const old = envFile('old.env', ['POSTGRES_DB=x']);
+    const { result, apps } = run(['--with-keycloak-sync'], old);
+    expect(result.status).not.toBe(0);
+    expect(result.stderr).toContain('pnpm sandbox reset');
+    expect(apps).toBeUndefined();
+  });
+
+  it('refuses an option it does not know, rather than ignoring it', () => {
+    const { result, apps } = run(['--with-keycloak-synk'], withSecret);
+    expect(result.status).not.toBe(0);
+    expect(result.stderr).toContain('unknown option');
+    expect(apps).toBeUndefined();
+  });
+
+  it('keeps the provider-key stripping and the stand-in model wiring on either way', () => {
+    for (const args of [[], ['--with-keycloak-sync']]) {
+      const { apps } = run(args, withSecret, {
+        ANTHROPIC_API_KEYS: 'sk-should-not-arrive',
+      });
+      expect(apps).toContain('compose.staging.yml');
+      expect(apps).not.toContain('sk-should-not-arrive');
     }
   });
 });

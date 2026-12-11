@@ -121,6 +121,11 @@ so an agent whose output is validated will fail that validation. That is the pla
 real behaviour to look at, but it says nothing about the quality of a real model's answer. For that, give the
 `apps` command **test credentials with a spend limit** (below), or point it at a local model.
 
+To check the Keycloak user sync end to end, start staging with `pnpm sandbox staging --with-keycloak-sync`. That adds
+`infra/sandbox/compose.keycloak-sync.yml`, which gives the web app the Keycloak Admin API service account for that run only
+(without the flag the secret never enters the web container). The procedure, with the result to expect at each step, is
+`docs/RUNBOOKS/keycloak-integration-check.md`.
+
 ## The apps (optional)
 
 ```bash
