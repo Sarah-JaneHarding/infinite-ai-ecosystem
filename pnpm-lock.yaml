@@ -9,6 +9,7 @@ overrides:
   deepmerge-ts: 8.0.2
   effect: 3.22.5
   vite: 7.3.6
+  mysql2: 3.25.0
 
 importers:
 
@@ -3206,15 +3207,11 @@ packages:
   msgpackr@2.1.4:
     resolution: {integrity: sha512-TvP18sX5U3MXoHHSUZen/FagaNTEJObyb8OlnJcNbqN6Ux/oCwYJrHhCOzi31bItyW/Efz1IDnRDKQ23j4ZuvA==}
 
-  mysql2@3.24.4:
-    resolution: {integrity: sha512-A2olluVlj0mvgyIRRISMEzXc51m+21mRtcMVjJyIpt2GG98+XrC9m9HzsqcMsX2LcnfccJvY5NB22g8fENBnOA==}
+  mysql2@3.25.0:
+    resolution: {integrity: sha512-uImBgrg4QjhwsTPT345hT0hBV55/QVX14AaO9J2H9qpVck6OCJ6w/j4tARZLdR0O0K91qtoE1C8YfTqg/I3j+A==}
     engines: {node: '>= 8.0'}
     peerDependencies:
       '@types/node': '>= 8'
-
-  named-placeholders@1.1.6:
-    resolution: {integrity: sha512-Tz09sEL2EEuv5fFowm419c1+a/jSMiBjI9gHxVLrVdbUkkNUUfjsVYs9pVZu5oCon/kmRh9TfLEObFtkVxmY0w==}
-    engines: {node: '>=8.0.0'}
 
   nan@2.30.0:
     resolution: {integrity: sha512-P5mokDkSvCGBz6mZDD/2l+w9QoICRXdCyZ9ONGmTePr40oihJg3Kpn0YU3twKd6PJnwSlLBWNQeOT6yWEV2c4A==}
@@ -3611,8 +3608,8 @@ packages:
     resolution: {integrity: sha512-UcjcJOWknrNkF6PLX83qcHM6KHgVKNkV62Y8a5uYDVv9ydGQVwAHMKqHdJje1VTWpljG0WYpCDhrCdAOYH4TWg==}
     engines: {node: '>= 10.x'}
 
-  sql-escaper@1.5.2:
-    resolution: {integrity: sha512-6CKD38c31SENivxOADeMNLdukOnUxUcflKtzVWzace7Riv1v7cAEym5Cx9Q7gYZ3ezIJI7ZpqecQq8cqNeSSFg==}
+  sql-escaper@1.10.6:
+    resolution: {integrity: sha512-ayQ91lFQje78cQMzDTJnJiFIQ3qP/VCKOhvIobRibXZ1jKdkRdi9Wvwa+iecG3dXjvB3L3Fce9SVBSTiQppYLA==}
     engines: {bun: '>=1.0.0', deno: '>=2.0.0', node: '>=12.0.0'}
 
   ssh2@1.17.0:
@@ -6122,7 +6119,7 @@ snapshots:
     optionalDependencies:
       msgpackr-extract: 3.0.7
 
-  mysql2@3.24.4(@types/node@26.6.11):
+  mysql2@3.25.0(@types/node@26.6.11):
     dependencies:
       '@types/node': 26.6.11
       aws-ssl-profiles: 1.1.2
@@ -6130,12 +6127,7 @@ snapshots:
       iconv-lite: 0.7.3
       long: 5.3.2
       lru.min: 1.1.5
-      named-placeholders: 1.1.6
-      sql-escaper: 1.5.2
-
-  named-placeholders@1.1.6:
-    dependencies:
-      lru.min: 1.1.5
+      sql-escaper: 1.10.6
 
   nan@2.30.0:
     optional: true
@@ -6352,7 +6344,7 @@ snapshots:
       '@prisma/dev': 0.24.17(typescript@6.0.3)
       '@prisma/engines': 7.10.1
       '@prisma/studio-core': 0.33.0(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      mysql2: 3.24.4(@types/node@26.6.11)
+      mysql2: 3.25.0(@types/node@26.6.11)
       postgres: 3.4.7
     optionalDependencies:
       typescript: 6.0.3
@@ -6560,7 +6552,7 @@ snapshots:
 
   split2@4.2.0: {}
 
-  sql-escaper@1.5.2: {}
+  sql-escaper@1.10.6: {}
 
   ssh2@1.17.0:
     dependencies:

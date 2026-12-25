@@ -1,0 +1,16 @@
+# Added to the staging apps ONLY by `pnpm sandbox staging --with-keycloak-sync` (OQ-033 step 7; OQ-048 (a)).
+#
+#   docker compose -p infinite-ai-sandbox-apps --env-file infra/sandbox/.env \
+#     -f infra/docker/compose.apps.yml -f infra/sandbox/compose.staging.yml -f infra/sandbox/compose.keycloak-sync.yml ...
+#
+# It gives the WEB app the Keycloak Admin API service account, so the application creates and updates Keycloak users
+# after a provisioning change commits. The secret is an administrator-equivalent credential. It lives in a separate
+# file, not in compose.apps.yml, so that without the flag it never enters the web container at all: the generated
+# env file always holds it (Keycloak's realm import needs it), and a shared pass-through would have copied it in.
+# The secret is interpolated from that env file; nothing here carries a value.
+
+services:
+  web:
+    environment:
+      KEYCLOAK_PROVISIONER_CLIENT_ID: infinite-ai-provisioner
+      KEYCLOAK_PROVISIONER_CLIENT_SECRET: ${KEYCLOAK_PROVISIONER_CLIENT_SECRET:?run through pnpm sandbox}

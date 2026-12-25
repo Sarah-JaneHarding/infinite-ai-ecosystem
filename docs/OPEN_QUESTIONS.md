@@ -1024,3 +1024,24 @@ Source: `docs/superpowers/specs/2026-11-27-formative-assessment-suite-design.md`
 5. **Needed by Stage 4.** Provider pricing and the spend ceiling (OQ-055 D7; gateway cost is zero today).
 
 Design item 6 (new dependencies to record under rule 9) is resolved by the implementation plan: no dependency is added by this stage.
+
+### OQ-065 — with no mail server (OQ-048 (d)), every invitation ends FAILED and its account is never mirrored to Keycloak · 2026-12-11
+
+Found writing the end-to-end check for slice 7e (`docs/RUNBOOKS/keycloak-integration-check.md`), by reading the code, **not yet observed running**.
+`reconcile.ts` creates the Keycloak user, records its id, sets the roles, and then always calls `sendActionsEmail`. With no SMTP configured on
+Keycloak, which is exactly what OQ-048 (d) decided, that last call fails, so the invitation is recorded `FAILED (unavailable)` and never reaches
+`SYNCED`, however many times "Try again now" is pressed. Consequences: the Keycloak user and its roles are correct, but (1) the staff overview
+shows a permanent "could not be updated" banner; (2) the account created when the invitee signs in is `NOT_MANAGED`, so suspending, reinstating or
+changing roles is **not** mirrored to Keycloak, which defeats decision (c); (3) the by-hand step (set a password, mark the address verified) is
+still needed, as (d) says, but nothing in the application records that it happened.
+
+**Needs a human:** which of these?
+
+- **(1) Configure SMTP before the provisioner is switched on anywhere real.** No code change. The integration is only worth enabling once mail works.
+  _Recommend this if a mail provider is chosen soon._
+- **(2) Make the email step optional** (an environment flag, default off). With it off the sync skips the email, a user with roles counts as `SYNCED`,
+  and the required actions drop `VERIFY_EMAIL` (which would itself try to send mail at sign-in). The operator then sets the password and marks the
+  address verified by hand, as (d) describes. Small change in `reconcile.ts`, its tests and the web environment. _Recommend this if SMTP is not coming soon._
+- **(3) Record "user created" and "email sent" separately**, so a missing email is a warning and not a failure. Larger: a schema change.
+
+Until decided, the check runbook documents the behaviour as a known gap (Path A) and shows the full chain with an SMTP server (Path B).
