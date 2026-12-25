@@ -133,9 +133,7 @@ describe('areSameQueueItems', () => {
 
 describe('ApprovalQueue CSS transitions in globals.css', () => {
   it('compiles enter, exit, starting-style, and reduced-motion rules', async () => {
-    const cssPath = fileURLToPath(
-      new URL('../../src/app/globals.css', import.meta.url),
-    );
+    const cssPath = fileURLToPath(new URL('../../src/app/globals.css', import.meta.url));
     const css = readFileSync(cssPath, 'utf8');
     const out = (await postcss([tailwindcss()]).process(css, { from: cssPath })).css;
 

@@ -277,4 +277,3 @@ export function ApprovalQueue({ items, role }: Props) {
     </section>
   );
 }
-
