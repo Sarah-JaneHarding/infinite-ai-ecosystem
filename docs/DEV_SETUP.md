@@ -406,6 +406,27 @@ pnpm --filter @infinite-ai/guardrails test:integration
 Each spins up its own throwaway Postgres, runs migrations against it, and tears it down
 — nothing here touches the dev data plane from step 2.
 
+## Syncing the Ops brand tokens
+
+The brand colours and fonts come from the Operations Platform repository. They are vendored
+into `packages/design-system/src/brand/` and refreshed by running the sync, when Ops changes its
+brand (its `brand/brand.tokens.json` `version` changes):
+
+```bash
+pnpm brand:sync /path/to/Infinite-AI-Business-Operations-Platform
+```
+
+The script copies `brand.tokens.json`, `brand.tokens.css` and `fonts.manifest.json` byte for
+byte, then regenerates `theme.generated.css`. It refuses, writing nothing, if the `version` does
+not recompute (recipe in the Ops `docs/BRAND_TOKENS.md`). Do not edit those four files by hand. The test
+`pnpm --filter @infinite-ai/design-system test brand-vendored` fails if the `version` no longer
+recomputes from the JSON, if the CSS values or the font families no longer agree with the JSON,
+or if `theme.generated.css` differs from a fresh regeneration. It does not catch edits to the
+font weights, licence, source or `selfHosted` fields in `fonts.manifest.json` (the version does not
+cover them), nor whitespace or comment edits. Only the sync copies byte for byte. Commit the
+result together with the doc and changelog change. `brand.tokens.css` is a reference copy for that
+test and is not loaded by the app.
+
 ## Troubleshooting
 
 | Symptom                                                          | Cause                                                                                                                                                        |

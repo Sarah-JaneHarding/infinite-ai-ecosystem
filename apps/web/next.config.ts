@@ -31,12 +31,13 @@ const nextConfig: NextConfig = {
   // The Content-Security-Policy nonce is injected per-request by proxy.ts and is
   // not set statically here — a static CSP cannot carry a per-request nonce.
   async headers() {
+    const isDev = process.env.NODE_ENV === 'development';
     return [
       {
         source: '/(.*)',
         headers: [
           { key: 'X-Content-Type-Options', value: 'nosniff' },
-          { key: 'X-Frame-Options', value: 'DENY' },
+          ...(isDev ? [] : [{ key: 'X-Frame-Options', value: 'DENY' }]),
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
           {
             key: 'Strict-Transport-Security',

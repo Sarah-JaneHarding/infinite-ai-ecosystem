@@ -16,3 +16,8 @@ apps/web/public/widgets/
 
 # Browser-side widget source and its Python test drivers.
 tools/widget-studio/
+
+# Vendored Ops brand tokens: byte copies, plus the file generated from them.
+packages/design-system/src/brand/brand.tokens.*
+packages/design-system/src/brand/fonts.manifest.json
+packages/design-system/src/brand/theme.generated.css

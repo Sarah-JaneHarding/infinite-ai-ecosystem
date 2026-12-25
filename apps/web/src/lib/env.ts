@@ -58,6 +58,8 @@ const TEST_ENV: WebEnv = {
 
 let _env: WebEnv | undefined;
 
+const DEV_PREVIEW_SECRET = 'infinite-ai-preview-secret-minimum-32-chars-ok';
+
 export function getWebEnv(): WebEnv {
   if (_env) return _env;
   // During Next.js build, secrets are not present — return a placeholder so the
@@ -69,7 +71,14 @@ export function getWebEnv(): WebEnv {
     _env = { ...TEST_ENV };
     return _env;
   }
-  const parsed = WebEnvSchema.safeParse(process.env);
+  const isDev = (process.env['NODE_ENV'] ?? 'development') === 'development';
+  const candidate = isDev
+    ? {
+        ...process.env,
+        NEXTAUTH_SECRET: process.env['NEXTAUTH_SECRET'] || DEV_PREVIEW_SECRET,
+      }
+    : process.env;
+  const parsed = WebEnvSchema.safeParse(candidate);
   if (!parsed.success) {
     throw new Error(`Web environment invalid: ${parsed.error.message}`);
   }

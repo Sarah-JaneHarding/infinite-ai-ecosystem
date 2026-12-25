@@ -4,6 +4,7 @@ import type { NextRequest } from 'next/server';
 
 import { buildCsp, generateNonce } from '@infinite-ai/security';
 
+import { getWebEnv } from './lib/env';
 import { CHOOSE_ROLE_PATH, decideAccess, isApiPath, isPublic } from './lib/route-access';
 
 /**
@@ -30,7 +31,14 @@ export default async function proxy(req: NextRequest): Promise<NextResponse> {
   // `await connection()`. `x-nonce` is kept for any server component that needs the
   // value itself.
   const nonce = generateNonce();
-  const csp = buildCsp(nonce);
+  const baseCsp = buildCsp(nonce);
+  const csp =
+    process.env['NODE_ENV'] === 'development'
+      ? baseCsp.replace(
+          "frame-ancestors 'none'",
+          "frame-ancestors 'self' https://aistudio.google.com https://makersuite.google.com https://*.corp.google.com",
+        )
+      : baseCsp;
 
   const requestHeaders = new Headers(req.headers);
   requestHeaders.set('x-nonce', nonce);
@@ -39,7 +47,7 @@ export default async function proxy(req: NextRequest): Promise<NextResponse> {
   const { pathname, search } = req.nextUrl;
 
   if (!isPublic(pathname)) {
-    const token = await getToken({ req });
+    const token = await getToken({ req, secret: getWebEnv().NEXTAUTH_SECRET });
     // Who may reach this route (lib/route-access.ts). A token with no valid role and no pending
     // choice is not a session (see lib/session-role.ts): treated like no token at all, never as
     // some default role. Default deny: an unlisted route reaches nobody.

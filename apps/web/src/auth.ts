@@ -1,5 +1,6 @@
 import type { AuthOptions, Session } from 'next-auth';
 import type { JWT } from 'next-auth/jwt';
+import CredentialsProvider from 'next-auth/providers/credentials';
 import KeycloakProvider from 'next-auth/providers/keycloak';
 import { getWebEnv } from './lib/env';
 import type { Role } from '@infinite-ai/policy';
@@ -7,6 +8,7 @@ import { resolveSignIn } from './lib/actor-resolution';
 import { readOutcome, type SignInOutcome } from './lib/sign-in-outcome';
 import { identityFromProfile } from './lib/profile-claims';
 import { resolveEligibleRoles } from './lib/role-resolution';
+import { ROLE_LABEL } from './lib/roles';
 import { readRole, readRoles, rolesFromProfile } from './lib/session-role';
 
 /** Extend next-auth types with our domain fields. */
@@ -48,22 +50,83 @@ declare module 'next-auth/jwt' {
   }
 }
 
+const env = getWebEnv();
+const isDevPreview = env.NODE_ENV === 'development';
+
+const PREVIEW_COOKIES: NonNullable<AuthOptions['cookies']> = {
+  sessionToken: {
+    name: 'next-auth.session-token',
+    options: { httpOnly: true, sameSite: 'none', path: '/', secure: true },
+  },
+  callbackUrl: {
+    name: 'next-auth.callback-url',
+    options: { httpOnly: true, sameSite: 'none', path: '/', secure: true },
+  },
+  csrfToken: {
+    name: 'next-auth.csrf-token',
+    options: { httpOnly: true, sameSite: 'none', path: '/', secure: true },
+  },
+};
+
 export const authOptions: AuthOptions = {
+  ...(env.NEXTAUTH_SECRET ? { secret: env.NEXTAUTH_SECRET } : {}),
+  ...(isDevPreview ? { cookies: PREVIEW_COOKIES } : {}),
   providers: [
+    ...(isDevPreview
+      ? [
+          CredentialsProvider({
+            id: 'preview',
+            name: 'Preview Role',
+            credentials: {
+              role: { label: 'Role', type: 'text' },
+            },
+            authorize(credentials) {
+              const chosen = readRole(credentials?.['role']);
+              if (chosen === null) return null;
+              return {
+                id: `preview-${chosen}`,
+                name: `Preview (${ROLE_LABEL[chosen]})`,
+                email: `preview-${chosen}@infinite-ai.local`,
+                previewRole: chosen,
+              };
+            },
+          }),
+        ]
+      : []),
     KeycloakProvider({
-      clientId: getWebEnv().AUTH_KEYCLOAK_ID,
-      clientSecret: getWebEnv().AUTH_KEYCLOAK_SECRET,
-      issuer: getWebEnv().AUTH_KEYCLOAK_ISSUER,
+      clientId: env.AUTH_KEYCLOAK_ID,
+      clientSecret: env.AUTH_KEYCLOAK_SECRET,
+      issuer: env.AUTH_KEYCLOAK_ISSUER,
     }),
   ],
   session: { strategy: 'jwt' },
   callbacks: {
     // Fail closed: an account with none of our roles does not get a session at all (the
     // sign-in page shows why). There is no default role — see lib/session-role.ts.
-    async signIn({ profile }) {
+    async signIn({ user, account, profile }) {
+      if (account?.provider === 'preview' && getWebEnv().NODE_ENV === 'development') {
+        const previewRole = readRole(
+          (user as { previewRole?: unknown } | undefined)?.previewRole,
+        );
+        return previewRole !== null;
+      }
       return rolesFromProfile(profile).length > 0;
     },
-    async jwt({ token, account, profile, trigger, session }) {
+    async jwt({ token, user, account, profile, trigger, session }) {
+      if (account?.provider === 'preview' && getWebEnv().NODE_ENV === 'development') {
+        const previewRole = readRole(
+          (user as { previewRole?: unknown } | undefined)?.previewRole,
+        );
+        if (previewRole === null) {
+          throw new Error('Signed in without a recognised role.');
+        }
+        token['role'] = previewRole;
+        token['eligibleRoles'] = [previewRole];
+        token['tenantId'] = '';
+        token['userId'] = '';
+        delete token['accountOutcome'];
+        return token as JWT;
+      }
       if (account) {
         // Map Keycloak realm_access.roles to our Role enum. `signIn` has already refused
         // an account without one, so none here is a bug, not a user to default.
