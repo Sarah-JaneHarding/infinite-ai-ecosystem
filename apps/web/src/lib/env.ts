@@ -68,7 +68,16 @@ export function getWebEnv(): WebEnv {
     return BUILD_TIME_ENV;
   }
   if (process.env['NODE_ENV'] === 'test') {
-    _env = { ...TEST_ENV };
+    const candidate = {
+      ...TEST_ENV,
+      ...process.env,
+      NEXTAUTH_SECRET: process.env['NEXTAUTH_SECRET'] || TEST_ENV.NEXTAUTH_SECRET,
+    };
+    const parsed = WebEnvSchema.safeParse(candidate);
+    if (!parsed.success) {
+      throw new Error(`Web test environment invalid: ${parsed.error.message}`);
+    }
+    _env = parsed.data;
     return _env;
   }
   const isDev = (process.env['NODE_ENV'] ?? 'development') === 'development';
